@@ -123,6 +123,19 @@ button.big.alt, #paused #quitBtn { background: var(--basalt-3); color: var(--bon
 #slots div { font-size: 12px; font-weight: 700; padding: 2px 7px; background: rgba(255,255,255,.08); max-width: 96px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-transform: uppercase; }
 #slots div.on { background: var(--ember); color: var(--ink); }
 
+/* stamina: fades out when full, flashes when you try to dodge without enough */
+.stawrap { width: 230px; height: 5px; margin-top: 3px; background: rgba(0,0,0,.6); overflow: hidden; transition: opacity .4s; }
+.stawrap.full { opacity: .35; }
+#staFill { height: 100%; width: 100%; background: #e8d36a; transition: width .1s linear; }
+.stawrap.winded #staFill { background: #a8623a; }
+.stawrap.nope { animation: staNope .35s; }
+@keyframes staNope { 0%, 100% { transform: none; } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+#venom { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .4s; background: radial-gradient(ellipse at center, transparent 45%, rgba(110,220,40,.45)); }
+#focusFx { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s; box-shadow: inset 0 0 90px rgba(124,255,242,.35); }
+.label.dazed span::after { content: ' DAZED'; color: #ffd24a; font-size: .8em; letter-spacing: .08em; }
+.label .tag.alpha { background: #2a0f0a; color: #ffb547; }
+.threat { color: #ff4f3a; letter-spacing: 1px; }
+.threat i { font-style: normal; color: rgba(242,230,204,.25); }
 #hurt { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 50%, rgba(200,0,0,.6)); opacity: 0; transition: opacity .3s; }
 #labels, #dmgNums { position: absolute; inset: 0; overflow: hidden; }
 .label { position: absolute; transform: translate(-50%, -100%); text-align: center; font-size: 14px; font-weight: 800; text-shadow: 0 1px 2px #000, 0 0 1px #000; white-space: nowrap; }
@@ -200,6 +213,7 @@ tr.owned td:first-child { color: var(--good); }
 @media (pointer: coarse) {
   .stat { font-size: 16px; padding: 3px 10px 3px 7px; }
   .hpwrap { width: 150px; height: 14px; } #hpText { line-height: 13px; font-size: 11px; }
+  .stawrap { width: 150px; height: 4px; }
   #minimap { width: 92px; height: 92px; top: calc(8px + env(safe-area-inset-top, 0px)); right: auto; left: calc(175px + env(safe-area-inset-left, 0px)); }
   #gunBox { right: auto; left: 50%; bottom: calc(6px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) scale(.72); transform-origin: bottom center; }
   #killfeed { top: 110px; bottom: auto; right: auto; left: 14px; align-items: flex-start; }

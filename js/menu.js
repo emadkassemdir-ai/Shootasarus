@@ -5,13 +5,13 @@
  * anyone else copy, rehost or strip the protection from it.
  */
 // The main menu: play, game modes, multiplayer, dinos, gacha, armory, Rift Shop and settings.
-import { RARITIES, RARITY_LIST, GUNS, DINOS, CATEGORIES } from './data.js?v=6b1d4591';
-import { icon } from './icons.js?v=6b1d4591';
+import { RARITIES, RARITY_LIST, GUNS, DINOS, CATEGORIES } from './data.js?v=6b1d583c';
+import { icon } from './icons.js?v=6b1d583c';
 import {
   CURRENCIES, DIFFICULTIES, MODES, modeById, ABILITIES, CHARACTERS, charById, charStats, SKINS, SKIN_STYLES, skinById,
   BANNERS, rollOnce, grantItem, itemName, riftPrice, RIFT_EXCHANGE, DAILY, dayKey, xpToNext, levelCost, MAX_LEVEL, MAX_STARS,
   gunLevelMult, MAX_GUN_LEVEL, speciesOf,
-} from './meta.js?v=6b1d4591';
+} from './meta.js?v=6b1d583c';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]);
@@ -46,7 +46,7 @@ export function createMenu(api) {
       <button data-go="settings">${icon('settings')}Settings</button>
     </div>
     <div id="mChar"></div>
-    <div class="mHelp">${[['WASD', 'Move'], ['Shift', 'Sprint'], ['Space', 'Jump'], ['Click', 'Shoot'], ['Right click', 'Aim'], ['Q', 'Ability'], ['R', 'Reload'], ['1-4', 'Guns'], ['E', 'Use'], ['Esc', 'Pause']].map(([k, t]) => `<span><kbd>${k}</kbd>${t}</span>`).join('')}</div>
+    <div class="mHelp">${[['WASD', 'Move'], ['Shift', 'Sprint'], ['C', 'Dodge'], ['Space', 'Jump'], ['Click', 'Shoot'], ['Right click', 'Aim'], ['Q', 'Ability'], ['R', 'Reload'], ['1-4', 'Guns'], ['E', 'Use'], ['Esc', 'Pause']].map(([k, t]) => `<span><kbd>${k}</kbd>${t}</span>`).join('')}</div>
     <p class="mFree">Free to play. No real money, ever.</p>`;
   root.querySelector('#mPlay').onclick = () => { api.ac(); sfx.click(); play(); };
   root.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => { api.ac(); sfx.click(); go(b.dataset.go); }));

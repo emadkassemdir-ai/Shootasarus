@@ -12,7 +12,7 @@
 // Meta game: coins, characters, skins, gacha banners, levels, difficulties and modes.
 // Everything is earned by playing. There is nothing to buy with real money.
 // ---------------------------------------------------------------------------
-import { RARITIES, RARITY_LIST, GUNS, DINOS } from './data.js?v=6b1d4591';
+import { RARITIES, RARITY_LIST, GUNS, DINOS } from './data.js?v=6b1d583c';
 
 export const CURRENCIES = {
   coins: { name: 'Coins', icon: 'coins', color: '#ffd24a', how: 'Earned by selling fossils (5 each) and finishing modes.' },
@@ -24,10 +24,10 @@ export const CURRENCIES = {
 // Difficulties
 // ---------------------------------------------------------------------------
 export const DIFFICULTIES = {
-  easy:       { name: 'Easy',       color: '#9bd36a', hp: 0.6, dmg: 0.5, aggro: 0.8,  reward: 0.75, extra: 0, regen: true,  amber: 10, desc: 'Weaker dinos that are slow to notice you.' },
-  medium:     { name: 'Medium',     color: '#4fc3f7', hp: 1,   dmg: 1,   aggro: 1,    reward: 1,    extra: 0, regen: true,  amber: 20, desc: 'The valley as it was meant to be played.' },
-  hard:       { name: 'Hard',       color: '#ff8a65', hp: 1.5, dmg: 1.5, aggro: 1.25, reward: 1.5,  extra: 4, regen: true,  amber: 40, desc: 'Tougher dinos, and more of them.' },
-  impossible: { name: 'Impossible', color: '#ff4f6d', hp: 2.5, dmg: 3,   aggro: 1.6,  reward: 2.5,  extra: 8, regen: false, amber: 80, desc: 'No healing outside camp. Good luck.' },
+  easy:       { name: 'Easy',       color: '#9bd36a', hp: 0.6, dmg: 0.5, aggro: 0.8,  reward: 0.75, extra: 0, regen: true,  amber: 10, tele: 1.45, moveCd: 1.6, alpha: 0.02, threat: 0.6, sta: 0.5, desc: 'Weaker dinos with slow, obvious attacks.' },
+  medium:     { name: 'Medium',     color: '#4fc3f7', hp: 1,   dmg: 1,   aggro: 1,    reward: 1,    extra: 0, regen: true,  amber: 20, tele: 1, moveCd: 1, alpha: 0.06, threat: 1, sta: 1, desc: 'The valley as it was meant to be played.' },
+  hard:       { name: 'Hard',       color: '#ff8a65', hp: 1.5, dmg: 1.5, aggro: 1.25, reward: 1.5,  extra: 4, regen: true,  amber: 40, tele: 0.8, moveCd: 0.75, alpha: 0.12, threat: 1.3, sta: 1.15, desc: 'Tougher dinos, quicker attacks, more Alphas.' },
+  impossible: { name: 'Impossible', color: '#ff4f6d', hp: 2.5, dmg: 3,   aggro: 1.6,  reward: 2.5,  extra: 8, regen: false, amber: 80, tele: 0.62, moveCd: 0.55, alpha: 0.2, threat: 1.6, sta: 1.3, desc: 'Split-second warnings, Alphas everywhere, no healing outside camp.' },
 };
 
 // ---------------------------------------------------------------------------

@@ -12,7 +12,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shootasaurus</title>
-<link rel="stylesheet" href="css/style.css?v=6b1d4591">
+<link rel="stylesheet" href="css/style.css?v=6b1d583c">
 </head>
 <body>
 <div id="game"></div>
@@ -34,6 +34,7 @@
     <div class="stat gold"><i data-ico="coins"></i><span id="goldVal">0</span></div>
     <div class="stat fossil"><i data-ico="fossil"></i><span id="fossilVal">0</span> <small>carried</small></div>
     <div class="hpwrap"><div id="hpFill"></div><span id="hpText">100</span></div>
+    <div class="stawrap full" id="staWrap"><div id="staFill"></div></div>
   </div>
   <canvas id="minimap" width="180" height="180"></canvas>
   <div id="clock"></div>
@@ -52,6 +53,8 @@
     <div id="slots"></div>
   </div>
   <div id="hurt"></div>
+  <div id="venom"></div>
+  <div id="focusFx"></div>
   <div id="labels"></div>
   <div id="dmgNums"></div>
   <div id="toast"></div>
@@ -70,6 +73,7 @@
     <button id="tGun" aria-label="Switch gun" data-ico="armory"></button>
     <button id="tJournal" aria-label="Journal" data-ico="journal"></button>
     <button id="tAbility" aria-label="Ability">Q</button>
+    <button id="tDodge" aria-label="Dodge roll" data-ico="dash"></button>
     <button id="tPause" aria-label="Pause" data-ico="pause"></button>
   </div>
 </div>
@@ -85,6 +89,6 @@
   </div>
 </div>
 
-<script type="module" src="js/main.js?v=6b1d4591"></script>
+<script type="module" src="js/main.js?v=6b1d583c"></script>
 </body>
 </html>
