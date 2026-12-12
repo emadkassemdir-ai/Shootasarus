@@ -53,9 +53,9 @@ const CODE = {
   'css/style.css': 'bac91701a4c00c98bda3abaeb5a94d39',
   'js/data.js': '18f0134002576e80d513a0ba3ea9ceb0',
   'js/icons.js': '4d34c53354731045b0d32bf15750acb0',
-  'js/main.js': '549006f89ce288d588d1da49b8a6a2be',
-  'js/menu.js': 'e1c7ef29fdb7765ef6953a9dde2db17d',
-  'js/meta.js': 'ceed334e61d22c96e30970b5b8a9b459',
+  'js/main.js': '504217a000effe3865c031c8e5bfe1d8',
+  'js/menu.js': '5ca48f89fa66e21fca7d85160a792752',
+  'js/meta.js': '94816bf9994dd6d44c51d86bb615ed4e',
   'js/net.js': 'fcec4012d7549953858937dfe978786a',
   'js/skins.js': 'c0034f4e1650cff2ba884b2dec96c3a2',
 };
@@ -393,11 +393,34 @@ function sitePath(url) {
   } catch (e) { return null; }
 }
 
+// A one-off address so neither the browser nor GitHub's CDN hands back an old copy.
+function fresh(url) { const u = new URL(url); u.searchParams.set('fresh', Date.now().toString(36)); return u; }
+
+// After an update the browser (or the CDN) can still be running the previous version of the game
+// while the files on the site are already the new ones. That is not tampering: if the site now
+// lists a different version than the one running, reload once to pick up the new one.
+export async function refreshIfStale() {
+  try {
+    const tag = document.querySelector('script[src*="js/main.js"]');
+    const mine = ((tag && tag.getAttribute('src') || '').match(/[?&]v=([0-9a-z]+)/) || [])[1] || '';
+    const res = await realFetch(fresh(new URL('index.html', ROOT)), { cache: 'no-store' });
+    if (!res.ok) return false;
+    const live = ((await res.text()).match(/js\/main\.js\?v=([0-9a-z]+)/) || [])[1] || '';
+    if (!live || live === mine) return false;
+    const key = 'shootasaurus-fresh-' + live;
+    if (sessionStorage.getItem(key)) return false; // already tried once for this version
+    sessionStorage.setItem(key, '1');
+    const u = new URL(location.href); u.searchParams.set('v', live);
+    location.replace(u.toString());
+    return true;
+  } catch (e) { return false; }
+}
+
 async function codeOk() {
   for (const [file, expected] of Object.entries(CODE)) {
     let text;
     try {
-      const res = await realFetch(new URL(file, ROOT), { cache: 'no-store' });
+      const res = await realFetch(fresh(new URL(file, ROOT)), { cache: 'no-store' });
       if (!res.ok) continue; // a network hiccup is not tampering
       text = await res.text();
     } catch (e) { continue; }
@@ -464,7 +487,11 @@ export function burstGame() {
 
 // Called before the game starts; resolves to false (and breaks the page) if anything is wrong.
 export async function verify() {
-  if (!hostAllowed() || !watermarkOk() || sealText(pageText()) !== PAGE_SEAL || !(await codeOk())) { burstGame(); return false; }
+  if (!hostAllowed()) { burstGame(); return false; }
+  if (!watermarkOk() || sealText(pageText()) !== PAGE_SEAL || !(await codeOk())) {
+    if (await refreshIfStale()) { await new Promise(() => {}); } // reloading into the new version
+    burstGame(); return false;
+  }
   watchDownloads();
   return true;
 }
