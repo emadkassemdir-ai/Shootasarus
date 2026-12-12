@@ -12,12 +12,12 @@
 // Meta game: coins, characters, skins, gacha banners, levels, difficulties and modes.
 // Everything is earned by playing. There is nothing to buy with real money.
 // ---------------------------------------------------------------------------
-import { RARITIES, RARITY_LIST, GUNS, DINOS } from './data.js?v=6b1d8af4';
+import { RARITIES, RARITY_LIST, GUNS, DINOS } from './data.js?v=6b1da24f';
 
 export const CURRENCIES = {
   coins: { name: 'Coins', icon: 'coins', color: '#ffd24a', how: 'Earned by selling fossils (5 each) and finishing modes.' },
   amber: { name: 'Amber', icon: 'amber', color: '#ffa33a', how: 'Earned from daily rewards, first clears, bosses and journal pages.' },
-  rift: { name: 'Rift Coins', icon: 'rift', color: '#b98dff', how: 'Earned from duplicate pulls. Spend them in the Rift Shop.' },
+  rift: { name: 'Rift Coins', icon: 'rift', color: '#b98dff', how: 'Earned from duplicate pulls, hard challenges and bounties. Spend them in the Rift Shop.' },
 };
 
 // ---------------------------------------------------------------------------
@@ -269,6 +269,66 @@ export const DAILY = [
 export const dayKey = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 
 // ---------------------------------------------------------------------------
+// Daily challenges: three a day (easy, medium, hard), the same for everyone on that date.
+// ---------------------------------------------------------------------------
+export const CHALLENGES = [
+  { id: 'kills', n: [15, 30, 50], text: (n) => `Take down ${n} dinos` },
+  { id: 'crits', n: [4, 8, 15], text: (n) => `Finish ${n} dinos with a head shot` },
+  { id: 'alphas', n: [1, 2, 4], text: (n) => `Defeat ${n} Alpha dino${n > 1 ? 's' : ''}` },
+  { id: 'dodges', n: [2, 5, 10], text: (n) => `Pull off ${n} perfect dodges` },
+  { id: 'threat', n: [2, 3, 4], max: true, text: (n) => `Reach threat ${'★'.repeat(n)} in Free Roam` },
+  { id: 'sell', n: [25, 60, 120], text: (n) => `Sell ${n} fossils to Sam` },
+  { id: 'bounty', n: [1, 1, 2], text: (n) => n > 1 ? `Claim ${n} bounties in Free Roam` : 'Claim a bounty in Free Roam' },
+  { id: 'clear', n: [1, 2, 3], text: (n) => `Clear ${n} game mode${n > 1 ? 's' : ''}` },
+  { id: 'big', n: [1, 3, 5], text: (n) => `Take down ${n} T. rex, Spinosaurus or Sarcosuchus` },
+  { id: 'hardclear', n: [1, 1, 2], text: (n) => n > 1 ? `Clear ${n} modes on Hard or Impossible` : 'Clear a mode on Hard or Impossible' },
+];
+export const CH_REWARD = [{ coins: 300, amber: 10 }, { coins: 650, amber: 20 }, { coins: 1100, amber: 35, rift: 30 }];
+export const CH_BONUS = { coins: 500, amber: 50, rift: 50 };
+export function todaysChallenges(day = dayKey()) {
+  let h = hashStr('challenge:' + day);
+  const pool = CHALLENGES.slice(), out = [];
+  for (let tier = 0; tier < 3; tier++) {
+    const c = pool.splice(h % pool.length, 1)[0];
+    out.push({ id: c.id, tier, n: c.n[tier], text: c.text(c.n[tier]), max: !!c.max });
+    h = Math.imul(h ^ (h >>> 13), 1597334677) >>> 0; h = (h + 7919) >>> 0;
+  }
+  return out;
+}
+// Today's progress; starts fresh every day.
+export function chState(save) {
+  const day = dayKey();
+  if (!save.ch || save.ch.day !== day) save.ch = { day, prog: {}, claimed: [false, false, false], bonus: false };
+  return save.ch;
+}
+// Count progress for one kind of challenge. Returns the challenges that were just completed.
+export function chTrack(save, id, amount = 1) {
+  const st = chState(save), done = [];
+  for (const c of todaysChallenges(st.day)) {
+    if (c.id !== id) continue;
+    const before = st.prog[id] || 0;
+    const after = c.max ? Math.max(before, amount) : before + amount;
+    st.prog[id] = after;
+    if (before < c.n && after >= c.n) done.push(c);
+  }
+  return done;
+}
+export const chClaimable = (save) => { const st = chState(save), list = todaysChallenges(st.day); return list.some((c, i) => !st.claimed[i] && (st.prog[c.id] || 0) >= c.n) || (!st.bonus && st.claimed.every(Boolean)); };
+
+// ---------------------------------------------------------------------------
+// Bounties: named legendary dinos Sam pays well for. One at a time in Free Roam.
+// ---------------------------------------------------------------------------
+export const BOUNTIES = [
+  { id: 'scar', name: 'Old Scar', species: 'Trex', alpha: 0, where: 'crater', line: 'An armoured T. rex with half a face. Body shots barely scratch it. Aim for the head.' },
+  { id: 'whisper', name: 'Whisper', species: 'Velociraptor', alpha: 1, where: 'stones', pack: ['Velociraptor', 'Velociraptor', 'Velociraptor'], line: 'Leads the fastest pack in the valley. You will not hear her coming.' },
+  { id: 'bog', name: 'The Bog Queen', species: 'Sarcosuchus', alpha: 2, where: 'lake', line: 'Heals while it rests in the shallows. Keep the pressure on.' },
+  { id: 'thunder', name: 'Thunderfoot', species: 'Brachiosaurus', alpha: 1, where: 'elder', line: 'Its stomps shake the whole forest. Jump the shockwave.' },
+  { id: 'crown', name: 'Venomcrown', species: 'Dilophosaurus', alpha: 2, where: 'outpost', pack: ['Dilophosaurus', 'Dilophosaurus'], line: 'Spits from cover with her two sisters. Never stand still.' },
+  { id: 'sail', name: 'The Sail', species: 'Spinosaurus', alpha: 1, where: 'ribcage', line: 'The biggest hunter in Ember Valley. Bring your best gun.' },
+];
+export const bountyReward = (lvl) => ({ coins: 800 + 400 * lvl, amber: 25 + 10 * lvl, rift: 20 + 10 * lvl });
+
+// ---------------------------------------------------------------------------
 // Save data upgrade: old saves (gold, species) become coins and characters.
 // ---------------------------------------------------------------------------
 export function migrateSave(save) {
@@ -293,6 +353,9 @@ export function migrateSave(save) {
   save.mode = save.mode || 'roam';
   save.diff = save.diff || 'medium';
   save.stats = save.stats || { matches: 0, pulls: 0 };
+  save.bountyLvl = save.bountyLvl || 0;
+  save.bounties = save.bounties || {};
+  chState(save);
   return save;
 }
 export const speciesOf = (charId) => DINOS.find((d) => d.id === charById(charId).species);

@@ -5,13 +5,13 @@
  * anyone else copy, rehost or strip the protection from it.
  */
 // The main menu: play, game modes, multiplayer, dinos, gacha, armory, Rift Shop and settings.
-import { RARITIES, RARITY_LIST, GUNS, DINOS, CATEGORIES } from './data.js?v=6b1d8af4';
-import { icon } from './icons.js?v=6b1d8af4';
+import { RARITIES, RARITY_LIST, GUNS, DINOS, CATEGORIES } from './data.js?v=6b1da24f';
+import { icon } from './icons.js?v=6b1da24f';
 import {
   CURRENCIES, DIFFICULTIES, MODES, modeById, ABILITIES, CHARACTERS, charById, charStats, SKINS, SKIN_STYLES, skinById,
   BANNERS, rollOnce, grantItem, itemName, riftPrice, RIFT_EXCHANGE, DAILY, dayKey, xpToNext, levelCost, MAX_LEVEL, MAX_STARS,
-  gunLevelMult, MAX_GUN_LEVEL, speciesOf,
-} from './meta.js?v=6b1d8af4';
+  gunLevelMult, MAX_GUN_LEVEL, speciesOf, todaysChallenges, chState, chClaimable, CH_REWARD, CH_BONUS, BOUNTIES, bountyReward,
+} from './meta.js?v=6b1da24f';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]);
@@ -37,6 +37,7 @@ export function createMenu(api) {
     <div class="mNav">
       <button id="mPlay" class="mPlayBtn">${icon('play')}Play<small id="mPlaySub"></small></button>
       <button data-go="modes">${icon('modes')}Game Modes</button>
+      <button data-go="challenges">${icon('trophy')}Challenges<small id="chBadge"></small></button>
       <button data-go="mp">${icon('mp')}Multiplayer</button>
       <button data-go="dinos">${icon('dinos')}Dinos</button>
       <button data-go="gacha">${icon('gacha')}Gacha</button>
@@ -66,7 +67,8 @@ export function createMenu(api) {
     const m = modeById(save.mode), d = DIFFICULTIES[save.diff];
     $('mPlaySub').innerHTML = `${icon(m.id)}${m.name} <span>/ ${d.name}</span>`;
   }
-  function refresh() { wallet(); charCard(); }
+  function refresh() { wallet(); charCard(); badge(); }
+  function badge() { const b = $('chBadge'); if (b) b.innerHTML = chClaimable(save) ? '<i class="chDot">Claim</i>' : ''; }
 
   function show() {
     root.classList.remove('hidden');
@@ -76,7 +78,7 @@ export function createMenu(api) {
   function hide() { root.classList.add('hidden'); $('panel').classList.add('hidden'); screen = null; }
 
   function go(where) {
-    ({ modes: openModes, mp: openMP, dinos: openDinos, gacha: openGacha, armory: () => openArmory(false), shop: openShop, journal: api.openJournal, settings: openSettings })[where]();
+    ({ challenges: openChallenges, modes: openModes, mp: openMP, dinos: openDinos, gacha: openGacha, armory: () => openArmory(false), shop: openShop, journal: api.openJournal, settings: openSettings })[where]();
   }
   function panel(html, cls = 'menuPanel') { api.openPanel(html, cls); }
   function play() {
@@ -102,6 +104,53 @@ export function createMenu(api) {
       writeSave(); sfx.buy(); refresh();
       api.toast(`+${r.coins} coins, +${r.amber} amber`, '#ffd24a');
       api.closePanel();
+    };
+  }
+
+  // ---------------------------------------------------------------- daily challenges and bounties
+  function rewardLine(r) { return [r.coins && cur('coins', r.coins), r.amber && cur('amber', r.amber), r.rift && cur('rift', r.rift)].filter(Boolean).join(' '); }
+  function openChallenges() {
+    screen = 'challenges';
+    const st = chState(save), list = todaysChallenges(st.day);
+    const mid = new Date(); mid.setHours(24, 0, 0, 0);
+    const left = Math.max(0, mid - Date.now()), hh = Math.floor(left / 3.6e6), mm = Math.floor(left / 6e4) % 60;
+    const tierName = ['Easy', 'Medium', 'Hard'];
+    const rows = list.map((c, i) => {
+      const prog = Math.min(c.n, st.prog[c.id] || 0), done = prog >= c.n, got = st.claimed[i];
+      return `<div class="chRow ${got ? 'got' : done ? 'done' : ''}"><div class="chInfo"><small class="t${i}">${tierName[i]}</small><b>${esc(c.text)}</b>
+        <div class="chBar"><i style="width:${100 * prog / c.n}%"></i></div><span class="muted">${c.max ? (prog ? 'Best: ' + '★'.repeat(prog) : 'Not yet') : `${prog} / ${c.n}`}</span></div>
+        <div class="chRew">${rewardLine(CH_REWARD[i])}${got ? '<span class="chGot">Claimed</span>' : `<button class="btn small" data-claim="${i}" ${done ? '' : 'disabled'}>Claim</button>`}</div></div>`;
+    }).join('');
+    const all = st.claimed.every(Boolean);
+    const lvl = save.bountyLvl || 0, total = Object.values(save.bounties || {}).reduce((a, b) => a + b, 0), next = BOUNTIES[total % BOUNTIES.length];
+    const board = BOUNTIES.map((b) => {
+      const n = (save.bounties || {})[b.id] || 0;
+      return `<div class="bty ${n ? 'got' : ''} ${b === next ? 'next' : ''}">${icon(n ? 'trophy' : 'skull')}<b>${esc(b.name)}</b><small>${b === next ? 'Wanted next' : n ? `Claimed ×${n}` : 'Not claimed'}</small></div>`;
+    }).join('');
+    panel(`<h2>${icon('trophy')}Challenges <small>New ones in ${hh}h ${mm}m</small></h2>
+      <p class="muted">Three new challenges every day, the same for everyone. Progress counts in every mode and in multiplayer.</p>
+      <div class="chList">${rows}</div>
+      <div class="chRow bonus ${st.bonus ? 'got' : all ? 'done' : ''}"><div class="chInfo"><small class="t2">Bonus</small><b>Claim all three today</b></div>
+        <div class="chRew">${rewardLine(CH_BONUS)}${st.bonus ? '<span class="chGot">Claimed</span>' : `<button class="btn small" id="chBonus" ${all ? '' : 'disabled'}>Claim</button>`}</div></div>
+      <h3>${icon('skull')}Bounty Board <small class="muted">Hunter rank ${lvl} / 10</small></h3>
+      <p class="muted">In Free Roam, Sam posts one legendary dino at a time near a landmark. Follow the gold skull on the map. Every bounty you claim raises your rank: tougher targets, bigger pay. Next payout: ${rewardLine(bountyReward(Math.min(10, lvl)))} (coins scale with difficulty).</p>
+      <div class="btyGrid">${board}</div>`);
+    const body = $('panelBody');
+    body.querySelectorAll('[data-claim]').forEach((b) => (b.onclick = () => {
+      const i = +b.dataset.claim, c = list[i];
+      if (st.claimed[i] || (st.prog[c.id] || 0) < c.n) return;
+      st.claimed[i] = true;
+      const r = CH_REWARD[i];
+      save.coins += r.coins || 0; save.amber += r.amber || 0; save.rift = (save.rift || 0) + (r.rift || 0);
+      writeSave(); sfx.buy(); refresh(); api.toast(`Challenge reward: ${rewardLine(r)}`, '#ffd24a');
+      openChallenges();
+    }));
+    if ($('chBonus')) $('chBonus').onclick = () => {
+      if (st.bonus || !st.claimed.every(Boolean)) return;
+      st.bonus = true;
+      save.coins += CH_BONUS.coins; save.amber += CH_BONUS.amber; save.rift = (save.rift || 0) + CH_BONUS.rift;
+      writeSave(); sfx.buy(); refresh(); api.toast(`All three done! ${rewardLine(CH_BONUS)}`, '#ffd24a');
+      openChallenges();
     };
   }
 
