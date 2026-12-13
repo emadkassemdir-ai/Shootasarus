@@ -5,14 +5,14 @@
  * anyone else copy, rehost or strip the protection from it.
  */
 // The main menu: play, game modes, multiplayer, dinos, gacha, armory, Rift Shop and settings.
-import { RARITIES, RARITY_LIST, GUNS, DINOS, CATEGORIES } from './data.js?v=6b1eba96';
-import { icon } from './icons.js?v=6b1eba96';
+import { RARITIES, RARITY_LIST, GUNS, DINOS, CATEGORIES } from './data.js?v=6b1ed40a';
+import { icon } from './icons.js?v=6b1ed40a';
 import {
-  CURRENCIES, DIFFICULTIES, MODES, modeById, ABILITIES, CHARACTERS, charById, charStats, SKINS, SKIN_STYLES, skinById,
+  CURRENCIES, DIFFICULTIES, MODES, MUTATORS, mutMult, modeById, ABILITIES, CHARACTERS, charById, charStats, SKINS, SKIN_STYLES, skinById,
   BANNERS, rollOnce, grantItem, itemName, riftPrice, RIFT_EXCHANGE, DAILY, dayKey, xpToNext, levelCost, MAX_LEVEL, MAX_STARS,
   gunLevelMult, MAX_GUN_LEVEL, speciesOf, todaysChallenges, chState, chClaimable, CH_REWARD, CH_BONUS, BOUNTIES, bountyReward,
   PERK_TREES, PERKS, perkRank, perkSpent, perkPoints, canPerk, hunterNext, hunterXp, HUNTER_MAX, PET_MAX_LVL, petNext, petStats, denSize, petSlots,
-} from './meta.js?v=6b1eba96';
+} from './meta.js?v=6b1ed40a';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]);
@@ -80,7 +80,7 @@ export function createMenu(api) {
   function show() {
     root.classList.remove('hidden');
     refresh();
-    if (!save.seenWild) whatsNew(); else daily();
+    if (!save.seenParty) whatsNew(); else daily();
   }
   function hide() { root.classList.add('hidden'); $('panel').classList.add('hidden'); screen = null; }
 
@@ -90,7 +90,7 @@ export function createMenu(api) {
   function panel(html, cls = 'menuPanel') { api.openPanel(html, cls); }
   function play() {
     if (net.online) { openMP(); return; }
-    api.startGame(save.mode, save.diff);
+    api.startGame(save.mode, save.diff, { mut: save.mut });
   }
 
   // ---------------------------------------------------------------- daily reward
@@ -119,17 +119,23 @@ export function createMenu(api) {
   function whatsNew() {
     screen = 'whatsnew';
     const rows = [
-      ['dinos', 'Tame dinos', 'Shoot a dino down below 30% health, walk up and press E. Tamed dinos follow you and fight for you, level up, and live in your Den.'],
-      ['xp', 'Hunter level and perks', 'Everything you do earns Hunter XP. Each level gives a perk point for the Gunner, Survivor or Tamer tree.'],
-      ['meteor', 'A living valley', 'Rain and thunderstorms roll in. Meteor showers, eruptions, stampedes, a Golden Raptor and the Blood Moon shake up Free Roam.'],
+      ['derby', 'Dino Derby', 'Football against a raptor team. Shoot the ball or run into it, and shoot raptors to knock them over.'],
+      ['heist', 'Egg Heist', 'Steal eggs from six guarded nests and carry them home. The mothers follow you all the way.'],
+      ['stalker', 'The Stalker', 'Night and fog, eight shards, and something in the dark that bullets cannot kill.'],
+      ['lavarise', 'Lava Rising', 'The whole valley floods with lava. Get high and stay high.'],
+      ['koth', 'King of the Hill', 'Players against players. Hold the ring alone to score, and it keeps moving.'],
+      ['mutators', 'Mutators', 'Switch on twists for any mode: Low Gravity, Giant or Tiny Dinos, Explosive Rounds, Vampire, Hardcore, Turbo and Pea Soup. Harder twists pay more.'],
     ];
-    panel(`<h2>${icon('gift')}The Wild Update</h2><p class="muted">Ember Valley just got a lot wilder.</p>
+    panel(`<h2>${icon('gift')}The Party Update</h2><p class="muted">Five new game modes and a box of Mutators. All of them work with friends.</p>
       <div class="wnList">${rows.map(([ic, t, d]) => `<div class="wn">${icon(ic)}<div><b>${t}</b><p>${d}</p></div></div>`).join('')}</div>
-      <p>To welcome you: ${cur('amber', 60)} and a free perk point.</p>
-      <div class="btnRow"><button class="btn big" id="wnGo">Let's go</button><button class="btn alt big" id="wnPerks">Pick a perk</button></div>`);
-    const done = (next) => { if (!save.seenWild) { save.seenWild = 1; save.amber += 60; save.hunter.lvl = Math.max(save.hunter.lvl, 1); writeSave(); sfx.buy(); } refresh(); next(); };
+      <p>To welcome you: ${cur('amber', 60)}${save.seenWild ? '' : ' and a free perk point'}.</p>
+      <div class="btnRow"><button class="btn big" id="wnGo">Let's go</button><button class="btn alt big" id="wnPerks">See the new modes</button></div>`);
+    const done = (next) => {
+      if (!save.seenParty) { save.seenParty = 1; save.seenWild = 1; save.amber += 60; save.hunter.lvl = Math.max(save.hunter.lvl, 1); writeSave(); sfx.buy(); }
+      refresh(); next();
+    };
     $('wnGo').onclick = () => done(() => { api.closePanel(); });
-    $('wnPerks').onclick = () => done(openHunter);
+    $('wnPerks').onclick = () => done(() => { if (!MODES.some((m) => m.id === save.mode && m.party)) { save.mode = 'derby'; writeSave(); } openModes(); });
   }
 
   // ---------------------------------------------------------------- hunter perks
@@ -260,20 +266,37 @@ export function createMenu(api) {
   // ---------------------------------------------------------------- game modes
   function openModes() {
     screen = 'modes';
-    const cards = MODES.map((m) => {
+    const cards = [...MODES.filter((m) => m.party), ...MODES.filter((m) => !m.party)].map((m) => {
       const cl = Object.keys(DIFFICULTIES).filter((d) => save.clears[m.id + ':' + d]).map((d) => `<i style="background:${DIFFICULTIES[d].color}" title="Cleared on ${DIFFICULTIES[d].name}"></i>`).join('');
       return `<button class="modeCard ${m.id === save.mode ? 'on' : ''}" data-mode="${m.id}" style="--mc:${m.color}"><span class="mi">${icon(m.id)}</span><b>${m.name}</b>
-        <small>${m.goal}</small><span class="mTags">${m.mp === 'pvp' ? '<em class="pvp">PvP</em>' : '<em>Co-op</em>'}${m.clear ? `<em class="goal">${m.clear}</em>` : ''}${save.best[m.id] ? `<em>Best ${save.best[m.id]}</em>` : ''}</span><span class="clears">${cl}</span></button>`;
+        <small>${m.goal}</small><span class="mTags">${m.party ? '<em class="new">New</em>' : ''}${m.mp === 'pvp' ? '<em class="pvp">PvP</em>' : '<em>Co-op</em>'}${m.clear ? `<em class="goal">${m.clear}</em>` : ''}${save.best[m.id] ? `<em>Best ${save.best[m.id]}</em>` : ''}</span><span class="clears">${cl}</span></button>`;
     }).join('');
     const diffs = Object.entries(DIFFICULTIES).map(([k, d]) => `<button class="diffBtn ${k === save.diff ? 'on' : ''}" data-diff="${k}" style="--dc:${d.color}"><b>${d.name}</b><small>${d.desc}</small>
       <span class="nums"><span>HP ×${d.hp}</span><span>Bite ×${d.dmg}</span><span>Loot ×${d.reward}</span></span></button>`).join('');
     panel(`<h2>${icon('modes')}Game Modes</h2><div class="modeGrid">${cards}</div>
       <h3>Difficulty</h3><div class="diffRow">${diffs}</div>
-      <div class="startRow"><button class="btn big" id="goPlay">Play ${modeById(save.mode).name}</button></div>`);
+      ${mutHtml(save.mut)}
+      <div class="startRow"><button class="btn big" id="goPlay">Play ${modeById(save.mode).name}${save.mut.length ? ` <small>+ ${save.mut.length} mutator${save.mut.length > 1 ? 's' : ''}</small>` : ''}</button></div>`);
     const body = $('panelBody');
     body.querySelectorAll('[data-mode]').forEach((b) => (b.onclick = () => { save.mode = b.dataset.mode; writeSave(); openModes(); refresh(); }));
     body.querySelectorAll('[data-diff]').forEach((b) => (b.onclick = () => { save.diff = b.dataset.diff; writeSave(); openModes(); refresh(); }));
-    $('goPlay').onclick = () => { api.startGame(save.mode, save.diff); };
+    bindMuts(body, () => openModes());
+    $('goPlay').onclick = () => { api.startGame(save.mode, save.diff, { mut: save.mut }); };
+  }
+  // Mutators: chips that switch twists on and off (saved, and used for multiplayer rooms you host too)
+  function mutHtml(list, readOnly = false) {
+    const k = mutMult(list);
+    return `<h3>${icon('mutators')}Mutators <small class="muted">${list.length ? `Rewards ×${k.toFixed(2).replace(/0$/, '')}` : 'Optional twists for any mode'}</small></h3>
+      <div class="chipRow mutRow">${MUTATORS.filter((m) => !readOnly || list.includes(m.id)).map((m) => `<button class="chip mut ${list.includes(m.id) ? 'on' : ''}" ${readOnly ? 'disabled' : `data-mut="${m.id}"`} title="${m.desc}"><b>${m.name}</b><small>${m.desc}${m.mult !== 1 ? ` · ×${m.mult}` : ''}</small></button>`).join('') || '<p class="muted">None</p>'}</div>`;
+  }
+  function bindMuts(body, after) {
+    body.querySelectorAll('[data-mut]').forEach((b) => (b.onclick = () => {
+      const id = b.dataset.mut;
+      save.mut = save.mut.includes(id) ? save.mut.filter((x) => x !== id) : [...save.mut, id];
+      if (id === 'giant' && save.mut.includes('tiny')) save.mut = save.mut.filter((x) => x !== 'tiny');
+      if (id === 'tiny' && save.mut.includes('giant')) save.mut = save.mut.filter((x) => x !== 'giant');
+      writeSave(); sfx.click && sfx.click(); after();
+    }));
   }
 
   // ---------------------------------------------------------------- multiplayer
@@ -281,7 +304,7 @@ export function createMenu(api) {
     screen = 'mp';
     if (net.online) { renderLobby(lobbyView || api.lobbyState()); return; }
     panel(`<h2>${icon('mp')}Multiplayer</h2>
-      <p class="muted">Up to 8 players. One player hosts and shares a room code. Co-op modes take on the dinos together. Gun Game and Dino Brawl are every dino for themselves.</p>
+      <p class="muted">Up to 8 players. One player hosts and shares a room code. Co-op modes take on the dinos together. Gun Game, Dino Brawl and King of the Hill are every dino for themselves.</p>
       ${err ? `<div class="err">${esc(err)}</div>` : ''}
       <label class="field">Name <input id="mpName" maxlength="16" value="${esc(save.settings.name || '')}" placeholder="Player"></label>
       <div class="mpRow">
@@ -314,17 +337,19 @@ export function createMenu(api) {
       <div class="lobby">${players}</div>
       ${host ? `<h3>Mode</h3><div class="chipRow">${MODES.map((x) => `<button class="chip ${x.id === st.mode ? 'on' : ''}" data-lm="${x.id}">${icon(x.id)}${x.name}</button>`).join('')}</div>
         <h3>Difficulty</h3><div class="chipRow">${Object.entries(DIFFICULTIES).map(([k, x]) => `<button class="chip ${k === st.diff ? 'on' : ''}" data-ld="${k}" style="color:${x.color}">${x.name}</button>`).join('')}</div>
+        ${mutHtml(save.mut)}
         <div class="startRow"><button class="btn big" id="lStart">Start ${m.name}</button></div>`
-        : `<h3>Next match</h3><p class="statRow"><span>${icon(m.id)}${m.name}</span><span style="color:${d.color}">${d.name}</span></p>`}
+        : `<h3>Next match</h3><p class="statRow"><span>${icon(m.id)}${m.name}</span><span style="color:${d.color}">${d.name}</span></p>${(st.mut || []).length ? mutHtml(st.mut, true) : ''}`}
       <button class="btn alt" id="lLeave">Leave room</button>`);
     const body = $('panelBody');
     body.querySelectorAll('[data-lm]').forEach((b) => (b.onclick = () => { st.mode = b.dataset.lm; pushLobby(st); }));
     body.querySelectorAll('[data-ld]').forEach((b) => (b.onclick = () => { st.diff = b.dataset.ld; pushLobby(st); }));
-    if ($('lStart')) $('lStart').onclick = () => api.hostStart(st.mode, st.diff);
+    if (host) bindMuts(body, () => { st.mut = save.mut; pushLobby(st); });
+    if ($('lStart')) $('lStart').onclick = () => api.hostStart(st.mode, st.diff, save.mut);
     $('lLeave').onclick = () => { api.leaveRoom(); lobbyView = null; openMP(); };
   }
   function pushLobby(st) {
-    api.setLobby(st.mode, st.diff);
+    api.setLobby(st.mode, st.diff, net.isHost ? save.mut : st.mut);
     const L = api.lobbyState();
     net.send('lobby', L);
     renderLobby(L);
@@ -536,7 +561,7 @@ export function createMenu(api) {
     const title = r.mode.id === 'roam' ? 'Back at Camp' : won ? 'Victory' : r.score || r.kills ? 'Match Over' : 'Game Over';
     const board = r.board ? `<h3>Scores</h3><div class="lobby">${Object.values(r.board).sort((a, b) => b.kills - a.kills || b.gg - a.gg).map((p) => `<div class="lp"><b>${esc(p.name)}</b><span>${r.mode.id === 'gungame' ? `Gun ${Math.min(12, p.gg + 1)}/12 &nbsp; ` : ''}${p.kills} kills &nbsp; ${p.deaths} deaths</span></div>`).join('')}</div>` : '';
     panel(`<p class="resTitle ${won || r.mode.id === 'roam' ? 'win' : 'lose'}">${title}</p>
-      <p class="resSub"><span>${icon(r.mode.id)} ${r.mode.name}</span><span style="color:${r.diff.color}">${r.diff.name}</span><span>${esc(r.reason || '')}</span></p>
+      <p class="resSub"><span>${icon(r.mode.id)} ${r.mode.name}</span><span style="color:${r.diff.color}">${r.diff.name}</span>${(r.mut || []).length ? `<span style="color:#ff9cc6">${icon('mutators')}${r.mut.map((id) => (MUTATORS.find((m) => m.id === id) || {}).name).join(', ')}</span>` : ''}<span>${esc(r.reason || '')}</span></p>
       <div class="statRow big"><span>${icon('kills')}${r.kills} kills</span><span>${icon('fossil')}${r.fossils} fossils</span>${r.score ? `<span>${icon('trophy')}${r.score} points</span>` : ''}</div>
       <div class="rewards">${r.coins ? `<span class="cur coins">${icon('coins')}+${r.coins.toLocaleString()}</span>` : ''}${r.amber ? `<span class="cur amber">${icon('amber')}+${r.amber}</span>` : ''}<span class="xp">${icon('xp')}+${r.xp} XP</span>${r.levelUps ? `<span class="lv">Level up${r.levelUps > 1 ? ' ×' + r.levelUps : ''}</span>` : ''}</div>
       ${r.hunter ? `<div class="huRes"><span>Hunter level ${r.hunter.lvl}</span><div class="chBar"><i style="width:${r.hunter.lvl >= HUNTER_MAX ? 100 : 100 * r.hunter.xp / hunterNext(r.hunter.lvl)}%"></i></div>${r.hunterUps ? `<b>Level up! +${r.hunterUps} perk point${r.hunterUps > 1 ? 's' : ''}</b>` : ''}</div>` : ''}
@@ -544,7 +569,7 @@ export function createMenu(api) {
       ${r.mode.id === 'roam' ? '<p class="muted">Fossils you carry stay with you. Sell them to Sam at camp.</p>' : ''}
       ${board}
       <div class="btnRow"><button class="btn big" id="rAgain">${net.online ? 'Back to room' : 'Play again'}</button><button class="btn alt big" id="rMenu">Main menu</button></div>`);
-    $('rAgain').onclick = () => { if (net.online) { openMP(); return; } api.startGame(r.mode.id, Object.keys(DIFFICULTIES).find((k) => DIFFICULTIES[k] === r.diff)); };
+    $('rAgain').onclick = () => { if (net.online) { openMP(); return; } api.startGame(r.mode.id, r.diffId, { mut: r.mut }); };
     $('rMenu').onclick = () => { api.closePanel(); };
   }
 

@@ -10,7 +10,7 @@
 
 A 3D browser game: you play as a dinosaur with a gun. Hunt wild dinos, collect their fossils,
 sell them for **coins**, pull new dinos, guns and skins from the gachas, level your dinos up and
-play **10 game modes** alone or with friends online. **Free to play**: everything is earned in the game,
+play **15 game modes** alone or with friends online. **Free to play**: everything is earned in the game,
 nothing costs real money.
 
 **Play:** serve the folder with any static web server (for example GitHub Pages) and open `index.html`.
@@ -20,7 +20,7 @@ It won't run straight from `file://` because the browser blocks module/model loa
 **▶ PLAY** starts your selected mode. The menu also has: **Modes**, **Multiplayer**, **Dinos** (your collection),
 **Gacha**, **Armory**, **Rift Shop**, **Journal** and **Settings**, plus a **daily reward** (7-day streak).
 
-## 10 game modes
+## 15 game modes
 | Mode | Goal |
 |---|---|
 | 🌋 Free Roam | Explore Ember Valley, hunt and sell fossils at camp, find the 9 journal pages |
@@ -33,8 +33,16 @@ It won't run straight from `file://` because the browser blocks module/model loa
 | 🔫 Gun Game | PvP: your gun changes every 2 kills; first through all 12 guns wins |
 | 💎 Glass Cannon | Triple damage, but one bite and you're out |
 | 🥊 Dino Brawl | PvP: first to 15 kills wins |
+| ⚽ Dino Derby | Football against a raptor team. Shoot the ball or run into it |
+| 🥚 Egg Heist | Steal eggs from six guarded nests and carry them back to camp |
+| 👻 The Stalker | Night and fog: find 8 shards while something unkillable hunts you |
+| 🌋 Lava Rising | The valley floods with lava. Survive 4 minutes on high ground |
+| 👑 King of the Hill | PvP: hold the moving ring alone. First to 60 points |
 
 PvP modes fill empty spots with bots, so they work solo too.
+
+**Mutators** add twists to any mode: Low Gravity, Giant Dinos, Tiny Dinos, Explosive Rounds, Vampire,
+Hardcore, Turbo and Pea Soup. Harder twists pay more coins and XP.
 
 ## Difficulties
 | | Dino HP | Dino damage | Rewards | Notes |
@@ -48,7 +56,7 @@ Clearing a mode on a difficulty for the first time pays bonus Amber Coins (10 / 
 
 ## Multiplayer
 Up to 8 players. One player creates a room and shares its 5-letter code; the others join with the code.
-Co-op modes fight the dinos together; Gun Game and Dino Brawl are player vs player. Players connect directly
+Co-op modes fight the dinos together; Gun Game, Dino Brawl and King of the Hill are player vs player. Players connect directly
 (WebRTC, using PeerJS and its free public server to find each other). Some networks and embedded previews block it.
 
 ## Currencies

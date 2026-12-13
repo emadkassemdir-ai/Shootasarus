@@ -12,7 +12,7 @@
 // Meta game: coins, characters, skins, gacha banners, levels, difficulties and modes.
 // Everything is earned by playing. There is nothing to buy with real money.
 // ---------------------------------------------------------------------------
-import { RARITIES, RARITY_LIST, GUNS, DINOS } from './data.js?v=6b1eba96';
+import { RARITIES, RARITY_LIST, GUNS, DINOS } from './data.js?v=6b1ed40a';
 
 export const CURRENCIES = {
   coins: { name: 'Coins', icon: 'coins', color: '#ffd24a', how: 'Earned by selling fossils (5 each) and finishing modes.' },
@@ -45,7 +45,25 @@ export const MODES = [
   { id: 'gungame', name: 'Gun Game', icon: 'gungame', color: '#63c7e6', mp: 'pvp', goal: 'Two kills and your gun changes. First through all 12 wins.', clear: 'Finish first' },
   { id: 'glass', name: 'Glass Cannon', icon: 'glass', color: '#a9ecff', mp: 'coop', goal: 'Triple damage. One bite and you are done.', clear: '20 kills' },
   { id: 'brawl', name: 'Dino Brawl', icon: 'brawl', color: '#ff6aa8', mp: 'pvp', goal: 'Every dino for itself. First to 15 kills wins.', clear: '15 kills' },
+  // the Party Update
+  { id: 'derby', name: 'Dino Derby', icon: 'derby', color: '#4fc3f7', mp: 'coop', goal: 'Football against a raptor team. Shoot the ball or run into it. Shooting a raptor knocks it over.', clear: 'Win the match', party: true },
+  { id: 'heist', name: 'Egg Heist', icon: 'heist', color: '#ffd24a', mp: 'coop', goal: 'Steal eggs from six guarded nests and carry them back to camp. The mothers will follow you.', clear: 'Deliver 5 eggs', party: true },
+  { id: 'stalker', name: 'The Stalker', icon: 'stalker', color: '#b98dff', mp: 'coop', goal: 'Night and fog. Find eight shards while something you cannot kill hunts you.', clear: 'Escape with 8 shards', party: true },
+  { id: 'lavarise', name: 'Lava Rising', icon: 'lavarise', color: '#ff6a2a', mp: 'coop', goal: 'The valley floods with lava. Climb, keep climbing, and do not fall in.', clear: 'Survive 4:00', party: true },
+  { id: 'koth', name: 'King of the Hill', icon: 'koth', color: '#ffe082', mp: 'pvp', goal: 'Stand in the ring alone to score. It moves every 40 seconds. First to 60 points.', clear: '60 points', party: true },
 ];
+// Mutators: twists you can switch on for any mode. mult changes coins and XP.
+export const MUTATORS = [
+  { id: 'lowgrav', name: 'Low Gravity', desc: 'Jump three times as high. The ball floats too.', mult: 1 },
+  { id: 'giant', name: 'Giant Dinos', desc: 'Dinos are huge: more health, harder hits.', mult: 1.4 },
+  { id: 'tiny', name: 'Tiny Dinos', desc: 'Small, fast and fragile.', mult: 1.1 },
+  { id: 'boom', name: 'Explosive Rounds', desc: 'Every hit explodes and splashes nearby dinos.', mult: 0.9 },
+  { id: 'vampire', name: 'Vampire', desc: 'Hits heal you a little. No other healing.', mult: 1.15 },
+  { id: 'hardcore', name: 'Hardcore', desc: 'Every dino is aggressive and Alphas are three times as common.', mult: 1.5 },
+  { id: 'speed', name: 'Turbo', desc: 'You and every dino move a third faster.', mult: 1.2 },
+  { id: 'fog', name: 'Pea Soup', desc: 'Thick fog and no minimap.', mult: 1.25 },
+];
+export const mutMult = (list) => (list || []).reduce((m, id) => m * ((MUTATORS.find((x) => x.id === id) || {}).mult || 1), 1);
 export const modeById = (id) => MODES.find((m) => m.id === id) || MODES[0];
 // Guns used in Gun Game, in order (2 kills each).
 export const GUNGAME_LADDER = ['g8', 'g4', 'g10', 'g13', 'g17', 'g18', 'g22', 'g26', 'g33', 'g35', 'g49', 'g2'];
@@ -419,6 +437,7 @@ export function migrateSave(save) {
   save.perks = save.perks || {};
   save.pets = save.pets || [];
   save.petOn = (save.petOn || []).filter((u) => save.pets.some((p) => p.uid === u));
+  save.mut = Array.isArray(save.mut) ? save.mut.filter((id) => MUTATORS.some((m) => m.id === id)) : [];
   save.bounties = save.bounties || {};
   chState(save);
   return save;
