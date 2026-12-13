@@ -12,7 +12,7 @@
 // Meta game: coins, characters, skins, gacha banners, levels, difficulties and modes.
 // Everything is earned by playing. There is nothing to buy with real money.
 // ---------------------------------------------------------------------------
-import { RARITIES, RARITY_LIST, GUNS, DINOS } from './data.js?v=6b1da24f';
+import { RARITIES, RARITY_LIST, GUNS, DINOS } from './data.js?v=6b1eba96';
 
 export const CURRENCIES = {
   coins: { name: 'Coins', icon: 'coins', color: '#ffd24a', how: 'Earned by selling fossils (5 each) and finishing modes.' },
@@ -281,6 +281,7 @@ export const CHALLENGES = [
   { id: 'bounty', n: [1, 1, 2], text: (n) => n > 1 ? `Claim ${n} bounties in Free Roam` : 'Claim a bounty in Free Roam' },
   { id: 'clear', n: [1, 2, 3], text: (n) => `Clear ${n} game mode${n > 1 ? 's' : ''}` },
   { id: 'big', n: [1, 3, 5], text: (n) => `Take down ${n} T. rex, Spinosaurus or Sarcosuchus` },
+  { id: 'tame', n: [1, 2, 3], text: (n) => n > 1 ? `Tame ${n} dinos` : 'Tame a dino' },
   { id: 'hardclear', n: [1, 1, 2], text: (n) => n > 1 ? `Clear ${n} modes on Hard or Impossible` : 'Clear a mode on Hard or Impossible' },
 ];
 export const CH_REWARD = [{ coins: 300, amber: 10 }, { coins: 650, amber: 20 }, { coins: 1100, amber: 35, rift: 30 }];
@@ -329,6 +330,66 @@ export const BOUNTIES = [
 export const bountyReward = (lvl) => ({ coins: 800 + 400 * lvl, amber: 25 + 10 * lvl, rift: 20 + 10 * lvl });
 
 // ---------------------------------------------------------------------------
+// Hunter level and perks: account-wide. Every level gives one perk point.
+// Perks are switched off in player-vs-player modes so fights stay fair.
+// ---------------------------------------------------------------------------
+export const HUNTER_MAX = 30;
+export const hunterNext = (lvl) => 250 + 100 * lvl;
+export const PERK_TREES = [
+  { id: 'gunner', name: 'Gunner', color: '#ff8a3d', icon: 'scope', blurb: 'Hit harder, shoot faster' },
+  { id: 'survivor', name: 'Survivor', color: '#5dd39e', icon: 'shield', blurb: 'Stay alive when it goes wrong' },
+  { id: 'tamer', name: 'Tamer', color: '#b98dff', icon: 'dinos', blurb: 'Tame dinos and fight as a pack' },
+];
+// need: points already spent in the same tree before this perk unlocks
+export const PERKS = [
+  { id: 'steady', tree: 'gunner', name: 'Steady Hands', max: 3, need: 0, text: (r) => `+${6 * r}% gun damage` },
+  { id: 'quickmag', tree: 'gunner', name: 'Quick Mag', max: 3, need: 0, text: (r) => `Reload ${12 * r}% faster` },
+  { id: 'trigger', tree: 'gunner', name: 'Hair Trigger', max: 2, need: 2, text: (r) => `Fire ${8 * r}% faster` },
+  { id: 'headhunter', tree: 'gunner', name: 'Headhunter', max: 3, need: 3, text: (r) => `+${12 * r}% head-shot damage` },
+  { id: 'execute', tree: 'gunner', name: 'Executioner', max: 1, need: 6, text: () => '+30% damage to dinos under 30% health' },
+  { id: 'hide', tree: 'survivor', name: 'Thick Hide', max: 3, need: 0, text: (r) => `+${8 * r}% max health` },
+  { id: 'wind', tree: 'survivor', name: 'Second Wind', max: 3, need: 0, text: (r) => `Stamina comes back ${15 * r}% faster, dodges cost ${4 * r} less` },
+  { id: 'medic', tree: 'survivor', name: 'Field Medic', max: 2, need: 2, text: (r) => `Heal ${r * 1.5} HP a second after 5 s without getting hurt` },
+  { id: 'antivenom', tree: 'survivor', name: 'Antivenom', max: 2, need: 3, text: (r) => `Venom wears off ${35 * r}% faster` },
+  { id: 'laststand', tree: 'survivor', name: 'Last Stand', max: 1, need: 6, text: () => 'Once per life, a fatal hit leaves you on 1 HP and untouchable for 2 s' },
+  { id: 'bond', tree: 'tamer', name: 'Bond', max: 3, need: 0, text: (r) => `Companions get +${15 * r}% health` },
+  { id: 'fangs', tree: 'tamer', name: 'Sharp Fangs', max: 3, need: 0, text: (r) => `Companions bite ${15 * r}% harder` },
+  { id: 'den', tree: 'tamer', name: 'Bigger Den', max: 2, need: 2, text: (r) => `Room for ${3 * r} more dinos in your Den` },
+  { id: 'pack', tree: 'tamer', name: 'Pack Leader', max: 1, need: 4, text: () => 'Bring 2 companions into a match' },
+  { id: 'alphatamer', tree: 'tamer', name: 'Alpha Tamer', max: 1, need: 6, text: () => 'You can tame Alphas, and companions get back up twice as fast' },
+];
+export const perkById = (id) => PERKS.find((p) => p.id === id);
+export const perkRank = (save, id) => (save.perks && save.perks[id]) || 0;
+export const perkSpent = (save, tree = null) => PERKS.filter((p) => !tree || p.tree === tree).reduce((a, p) => a + perkRank(save, p.id), 0);
+export const perkPoints = (save) => (save.hunter ? save.hunter.lvl : 0) - perkSpent(save);
+export function canPerk(save, p) { return perkPoints(save) > 0 && perkRank(save, p.id) < p.max && perkSpent(save, p.tree) >= p.need; }
+// Give hunter XP. Returns how many levels were gained.
+export function hunterXp(save, xp) {
+  const h = save.hunter; let ups = 0;
+  if (h.lvl >= HUNTER_MAX) return 0;
+  h.xp += Math.max(0, Math.round(xp));
+  while (h.lvl < HUNTER_MAX && h.xp >= hunterNext(h.lvl)) { h.xp -= hunterNext(h.lvl); h.lvl++; ups++; }
+  if (h.lvl >= HUNTER_MAX) h.xp = 0;
+  return ups;
+}
+
+// ---------------------------------------------------------------------------
+// Companions: dinos you tamed. They follow you and fight for you.
+// ---------------------------------------------------------------------------
+export const PET_NAMES = ['Biscuit', 'Chomper', 'Pickles', 'Tank', 'Noodle', 'Ember', 'Scout', 'Waffles', 'Moss', 'Thorn', 'Blaze', 'Pebble', 'Rumble', 'Sprout', 'Fang', 'Nacho', 'Comet', 'Bramble', 'Ziggy', 'Maple', 'Gizmo', 'Rocco', 'Juniper', 'Boulder'];
+export const PET_MAX_LVL = 20;
+export const petNext = (lvl) => 60 + 45 * lvl;
+export const denSize = (save) => 4 + 3 * perkRank(save, 'den');
+export const petSlots = (save) => 1 + perkRank(save, 'pack');
+export function petStats(def, pet, save) {
+  const lv = (pet.lvl || 1) - 1, alpha = pet.ai >= 0 ? 1.4 : 1;
+  return {
+    hp: Math.round(Math.max(300, def.hp) * (1 + 0.12 * lv) * (1 + 0.15 * perkRank(save, 'bond')) * alpha),
+    dmg: Math.round((def.damage * 3 + 10) * (1 + 0.08 * lv) * (1 + 0.15 * perkRank(save, 'fangs')) * alpha),
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Save data upgrade: old saves (gold, species) become coins and characters.
 // ---------------------------------------------------------------------------
 export function migrateSave(save) {
@@ -354,6 +415,10 @@ export function migrateSave(save) {
   save.diff = save.diff || 'medium';
   save.stats = save.stats || { matches: 0, pulls: 0 };
   save.bountyLvl = save.bountyLvl || 0;
+  save.hunter = save.hunter || { lvl: 0, xp: 0 };
+  save.perks = save.perks || {};
+  save.pets = save.pets || [];
+  save.petOn = (save.petOn || []).filter((u) => save.pets.some((p) => p.uid === u));
   save.bounties = save.bounties || {};
   chState(save);
   return save;

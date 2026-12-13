@@ -583,3 +583,50 @@ kbd { font-size: 10px; font-weight: 700; border-bottom: 0; background: rgba(255,
 .bty small { font-size: 12px; color: var(--bone-dim, #b9ab8e); }
 .label .tag.bounty { background: #ffd24a; color: #1c140c; }
 @media (max-width: 560px) { .chRow { flex-direction: column; align-items: stretch; } .chRew { flex-direction: row; align-items: center; justify-content: space-between; } }
+
+/* the wild update: what's new, hunter perks, den */
+.wnList { display: flex; flex-direction: column; gap: 10px; margin: 14px 0; }
+.wn { display: flex; gap: 14px; align-items: flex-start; padding: 12px 14px; background: rgba(255,255,255,.04); border-left: 3px solid #ff8a1e; border-radius: 3px; }
+.wn > .ico { font-size: 30px; color: #ffb547; flex-shrink: 0; }
+.wn p { margin: 4px 0 0; color: var(--bone-dim, #b9ab8e); font-size: 14px; }
+.huTop { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 10px 0 6px; }
+.huTop .chBar { flex: 1 1 220px; height: 8px; }
+.huPts { font-weight: 800; color: var(--bone-dim, #b9ab8e); }
+.huPts.on { color: #ffd24a; }
+.huRes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 8px 0; }
+.huRes .chBar { flex: 1 1 160px; }
+.huRes b { color: #ffd24a; }
+.treeRow { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 10px; }
+.tree h3 { display: flex; align-items: center; gap: 8px; color: var(--tc); margin: 0; }
+.tree h3 small { margin-left: auto; color: var(--bone-dim, #b9ab8e); font-size: 13px; }
+.tree > .muted { margin: 2px 0 8px; font-size: 13px; }
+.perk { display: flex; flex-direction: column; gap: 5px; padding: 10px 12px; margin-bottom: 8px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-left: 3px solid rgba(255,255,255,.15); border-radius: 3px; }
+.perk.has { border-left-color: var(--tc); background: rgba(255,255,255,.07); }
+.perk.locked { opacity: .5; }
+.perk small { font-size: 13px; color: var(--bone-dim, #b9ab8e); }
+.perk small em { font-style: normal; color: var(--tc); }
+.pTop { display: flex; align-items: center; gap: 8px; }
+.dots { margin-left: auto; display: flex; gap: 4px; }
+.dots i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--tc); }
+.dots i.on { background: var(--tc); }
+.perk .btn { align-self: flex-start; }
+.pLock { font-size: 12px; font-weight: 700; color: var(--bone-dim, #b9ab8e); }
+.pMax { font-size: 12px; font-weight: 800; color: var(--tc); letter-spacing: .06em; text-transform: uppercase; }
+.petGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin: 12px 0; }
+.pet { display: flex; flex-direction: column; gap: 6px; padding: 12px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-top: 3px solid var(--rc); border-radius: 3px; }
+.pet.on { box-shadow: 0 0 0 1px #7dffa8 inset; background: rgba(125,255,168,.06); }
+.petTop { display: flex; align-items: center; gap: 8px; }
+.petName { flex: 1; min-width: 0; font: inherit; font-weight: 800; font-size: 16px; color: var(--bone, #f1e6cc); background: transparent; border: 0; border-bottom: 1px dashed rgba(255,255,255,.2); padding: 2px 0; }
+.petName:focus { outline: none; border-bottom-color: #7dffa8; }
+.petLv { font-weight: 800; color: #7dffa8; font-size: 14px; }
+.pet small { font-size: 12px; font-weight: 700; }
+.petStats { display: flex; gap: 12px; font-size: 14px; }
+.petStats span { display: flex; align-items: center; gap: 4px; }
+.petBtns { display: flex; gap: 6px; flex-wrap: wrap; }
+.denEmpty { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 28px 16px; margin: 12px 0; background: rgba(255,255,255,.03); border: 1px dashed rgba(255,255,255,.15); border-radius: 3px; }
+.denEmpty > .ico { font-size: 44px; color: #7dffa8; }
+.denEmpty p { max-width: 420px; color: var(--bone-dim, #b9ab8e); margin: 0; }
+.label .tag.pet { background: #1d5a33; color: #b9ffd0; }
+/* more menu buttons now: let the menu scroll and tighten up on short screens */
+#title { overflow-y: auto; }
+@media (max-height: 760px) { .mNav { margin-top: 14px; } .mNav button { padding-top: 6px; padding-bottom: 6px; } .mNav .mPlayBtn { font-size: 38px; padding: 10px 18px 6px; margin-bottom: 8px; } }

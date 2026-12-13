@@ -5,13 +5,14 @@
  * anyone else copy, rehost or strip the protection from it.
  */
 // The main menu: play, game modes, multiplayer, dinos, gacha, armory, Rift Shop and settings.
-import { RARITIES, RARITY_LIST, GUNS, DINOS, CATEGORIES } from './data.js?v=6b1da24f';
-import { icon } from './icons.js?v=6b1da24f';
+import { RARITIES, RARITY_LIST, GUNS, DINOS, CATEGORIES } from './data.js?v=6b1eba96';
+import { icon } from './icons.js?v=6b1eba96';
 import {
   CURRENCIES, DIFFICULTIES, MODES, modeById, ABILITIES, CHARACTERS, charById, charStats, SKINS, SKIN_STYLES, skinById,
   BANNERS, rollOnce, grantItem, itemName, riftPrice, RIFT_EXCHANGE, DAILY, dayKey, xpToNext, levelCost, MAX_LEVEL, MAX_STARS,
   gunLevelMult, MAX_GUN_LEVEL, speciesOf, todaysChallenges, chState, chClaimable, CH_REWARD, CH_BONUS, BOUNTIES, bountyReward,
-} from './meta.js?v=6b1da24f';
+  PERK_TREES, PERKS, perkRank, perkSpent, perkPoints, canPerk, hunterNext, hunterXp, HUNTER_MAX, PET_MAX_LVL, petNext, petStats, denSize, petSlots,
+} from './meta.js?v=6b1eba96';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]);
@@ -38,6 +39,8 @@ export function createMenu(api) {
       <button id="mPlay" class="mPlayBtn">${icon('play')}Play<small id="mPlaySub"></small></button>
       <button data-go="modes">${icon('modes')}Game Modes</button>
       <button data-go="challenges">${icon('trophy')}Challenges<small id="chBadge"></small></button>
+      <button data-go="hunter">${icon('xp')}Hunter<small id="huBadge"></small></button>
+      <button data-go="den">${icon('tent')}Den<small id="denCount"></small></button>
       <button data-go="mp">${icon('mp')}Multiplayer</button>
       <button data-go="dinos">${icon('dinos')}Dinos</button>
       <button data-go="gacha">${icon('gacha')}Gacha</button>
@@ -68,17 +71,21 @@ export function createMenu(api) {
     $('mPlaySub').innerHTML = `${icon(m.id)}${m.name} <span>/ ${d.name}</span>`;
   }
   function refresh() { wallet(); charCard(); badge(); }
-  function badge() { const b = $('chBadge'); if (b) b.innerHTML = chClaimable(save) ? '<i class="chDot">Claim</i>' : ''; }
+  function badge() {
+    const b = $('chBadge'); if (b) b.innerHTML = chClaimable(save) ? '<i class="chDot">Claim</i>' : '';
+    const h = $('huBadge'); if (h) h.innerHTML = perkPoints(save) > 0 ? `<i class="chDot">+${perkPoints(save)}</i>` : `Lv ${save.hunter.lvl}`;
+    const d = $('denCount'); if (d) d.textContent = `${save.pets.length}/${denSize(save)}`;
+  }
 
   function show() {
     root.classList.remove('hidden');
     refresh();
-    daily();
+    if (!save.seenWild) whatsNew(); else daily();
   }
   function hide() { root.classList.add('hidden'); $('panel').classList.add('hidden'); screen = null; }
 
   function go(where) {
-    ({ challenges: openChallenges, modes: openModes, mp: openMP, dinos: openDinos, gacha: openGacha, armory: () => openArmory(false), shop: openShop, journal: api.openJournal, settings: openSettings })[where]();
+    ({ hunter: openHunter, den: openDen, challenges: openChallenges, modes: openModes, mp: openMP, dinos: openDinos, gacha: openGacha, armory: () => openArmory(false), shop: openShop, journal: api.openJournal, settings: openSettings })[where]();
   }
   function panel(html, cls = 'menuPanel') { api.openPanel(html, cls); }
   function play() {
@@ -105,6 +112,100 @@ export function createMenu(api) {
       api.toast(`+${r.coins} coins, +${r.amber} amber`, '#ffd24a');
       api.closePanel();
     };
+  }
+
+  // ---------------------------------------------------------------- the wild update: what's new
+  function lvlToast(up) { if (up) api.toast(`Hunter level ${save.hunter.lvl}! +${up} perk point${up > 1 ? 's' : ''}`, '#ffd24a'); }
+  function whatsNew() {
+    screen = 'whatsnew';
+    const rows = [
+      ['dinos', 'Tame dinos', 'Shoot a dino down below 30% health, walk up and press E. Tamed dinos follow you and fight for you, level up, and live in your Den.'],
+      ['xp', 'Hunter level and perks', 'Everything you do earns Hunter XP. Each level gives a perk point for the Gunner, Survivor or Tamer tree.'],
+      ['meteor', 'A living valley', 'Rain and thunderstorms roll in. Meteor showers, eruptions, stampedes, a Golden Raptor and the Blood Moon shake up Free Roam.'],
+    ];
+    panel(`<h2>${icon('gift')}The Wild Update</h2><p class="muted">Ember Valley just got a lot wilder.</p>
+      <div class="wnList">${rows.map(([ic, t, d]) => `<div class="wn">${icon(ic)}<div><b>${t}</b><p>${d}</p></div></div>`).join('')}</div>
+      <p>To welcome you: ${cur('amber', 60)} and a free perk point.</p>
+      <div class="btnRow"><button class="btn big" id="wnGo">Let's go</button><button class="btn alt big" id="wnPerks">Pick a perk</button></div>`);
+    const done = (next) => { if (!save.seenWild) { save.seenWild = 1; save.amber += 60; save.hunter.lvl = Math.max(save.hunter.lvl, 1); writeSave(); sfx.buy(); } refresh(); next(); };
+    $('wnGo').onclick = () => done(() => { api.closePanel(); });
+    $('wnPerks').onclick = () => done(openHunter);
+  }
+
+  // ---------------------------------------------------------------- hunter perks
+  function openHunter() {
+    screen = 'hunter';
+    const h = save.hunter, pts = perkPoints(save);
+    const xpPct = h.lvl >= HUNTER_MAX ? 100 : 100 * h.xp / hunterNext(h.lvl);
+    const trees = PERK_TREES.map((t) => {
+      const spent = perkSpent(save, t.id);
+      const cards = PERKS.filter((p) => p.tree === t.id).map((p) => {
+        const r = perkRank(save, p.id), locked = spent < p.need, can = canPerk(save, p);
+        return `<div class="perk ${r ? 'has' : ''} ${locked ? 'locked' : ''}" style="--tc:${t.color}">
+          <div class="pTop"><b>${p.name}</b><span class="dots">${Array.from({ length: p.max }, (_, i) => `<i class="${i < r ? 'on' : ''}"></i>`).join('')}</span></div>
+          <small>${r ? p.text(r) : p.text(1)}${r && r < p.max ? ` <em>→ ${p.text(r + 1)}</em>` : ''}</small>
+          ${locked ? `<span class="pLock">${icon('lock')} ${p.need} points in ${t.name}</span>` : r >= p.max ? '<span class="pMax">Maxed</span>' : `<button class="btn small" data-perk="${p.id}" ${can ? '' : 'disabled'}>${r ? 'Upgrade' : 'Learn'}</button>`}
+        </div>`;
+      }).join('');
+      return `<div class="tree" style="--tc:${t.color}"><h3>${icon(t.icon)}${t.name} <small>${spent} pts</small></h3><p class="muted">${t.blurb}</p>${cards}</div>`;
+    }).join('');
+    panel(`<h2>${icon('xp')}Hunter <small>Level ${h.lvl} / ${HUNTER_MAX}</small></h2>
+      <div class="huTop"><div class="chBar"><i style="width:${xpPct}%"></i></div><span class="muted">${h.lvl >= HUNTER_MAX ? 'Max level' : `${h.xp} / ${hunterNext(h.lvl)} XP to level ${h.lvl + 1}`}</span>
+        <span class="huPts ${pts ? 'on' : ''}">${pts} perk point${pts === 1 ? '' : 's'} to spend</span><button class="btn alt small" id="huReset" ${perkSpent(save) ? '' : 'disabled'}>Reset perks (free)</button></div>
+      <p class="muted">Earn Hunter XP from every match, bounties, challenges, golden raptors and taming. Perks switch off in player-vs-player modes.</p>
+      <div class="treeRow">${trees}</div>`);
+    const body = $('panelBody');
+    body.querySelectorAll('[data-perk]').forEach((b) => (b.onclick = () => {
+      const p = PERKS.find((x) => x.id === b.dataset.perk);
+      if (!p || !canPerk(save, p)) return;
+      save.perks[p.id] = perkRank(save, p.id) + 1;
+      writeSave(); sfx.buy(); refresh(); openHunter();
+    }));
+    $('huReset').onclick = () => {
+      const b = $('huReset');
+      if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Sure? Click again'; return; }
+      save.perks = {};
+      // perks that raised limits come off, so trim what no longer fits
+      save.petOn = save.petOn.slice(0, petSlots(save));
+      writeSave(); sfx.click(); refresh(); openHunter();
+    };
+  }
+
+  // ---------------------------------------------------------------- the den (tamed dinos)
+  function openDen() {
+    screen = 'den';
+    const slots = petSlots(save), out = save.petOn.length;
+    const cards = save.pets.map((p) => {
+      const def = DINOS.find((d) => d.id === p.species) || DINOS[0], st = petStats(def, p, save), on = save.petOn.includes(p.uid);
+      const xpPct = p.lvl >= PET_MAX_LVL ? 100 : 100 * (p.xp || 0) / petNext(p.lvl);
+      return `<div class="pet ${on ? 'on' : ''}" style="--rc:${rc(def.rarity)}">
+        <div class="petTop"><input class="petName" data-name="${p.uid}" maxlength="14" value="${esc(p.name)}" aria-label="Name"><span class="petLv">Lv ${p.lvl}</span></div>
+        <small style="color:${rc(def.rarity)}">${p.ai >= 0 ? 'Alpha ' : ''}${def.name} · ${def.rarity}</small>
+        <div class="chBar"><i style="width:${xpPct}%"></i></div>
+        <div class="petStats"><span>${icon('hp')}${st.hp}</span><span>${icon('dmg')}${st.dmg} bite</span></div>
+        <div class="petBtns"><button class="btn small ${on ? 'alt' : ''}" data-out="${p.uid}" ${!on && out >= slots ? 'disabled' : ''}>${on ? 'Leave at Den' : 'Bring along'}</button><button class="btn alt small" data-rel="${p.uid}">Release</button></div>
+      </div>`;
+    }).join('');
+    panel(`<h2>${icon('tent')}Den <small>${save.pets.length} / ${denSize(save)} dinos · ${out} / ${slots} coming along</small></h2>
+      <p class="muted">${save.pets.length ? 'Companions come with you in every co-op mode (not in PvP, Sniper Safari or Glass Cannon). If they get knocked out they get back up after 30 seconds.' : ''}</p>
+      ${save.pets.length ? `<div class="petGrid">${cards}</div>` : `<div class="denEmpty">${icon('dinos')}<b>Your Den is empty</b><p>Shoot a dino that fights back until its health is under 30%, then walk up to it and press <kbd>E</kbd> (or tap the hand button). It joins your pack.</p></div>`}
+      <p class="muted">The Tamer perks in the Hunter menu make companions stronger, give the Den more room and let you bring 2 at once.</p>`);
+    const body = $('panelBody');
+    body.querySelectorAll('[data-out]').forEach((b) => (b.onclick = () => {
+      const u = b.dataset.out, i = save.petOn.indexOf(u);
+      if (i >= 0) save.petOn.splice(i, 1); else if (save.petOn.length < petSlots(save)) save.petOn.push(u);
+      writeSave(); sfx.click(); refresh(); openDen();
+    }));
+    body.querySelectorAll('[data-rel]').forEach((b) => (b.onclick = () => {
+      if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Sure?'; return; }
+      const u = b.dataset.rel;
+      save.pets = save.pets.filter((p) => p.uid !== u); save.petOn = save.petOn.filter((x) => x !== u);
+      writeSave(); sfx.click(); refresh(); openDen();
+    }));
+    body.querySelectorAll('[data-name]').forEach((inp) => (inp.onchange = () => {
+      const p = save.pets.find((x) => x.uid === inp.dataset.name), v = inp.value.trim().slice(0, 14);
+      if (p && v) { p.name = v; writeSave(); }
+    }));
   }
 
   // ---------------------------------------------------------------- daily challenges and bounties
@@ -142,6 +243,7 @@ export function createMenu(api) {
       st.claimed[i] = true;
       const r = CH_REWARD[i];
       save.coins += r.coins || 0; save.amber += r.amber || 0; save.rift = (save.rift || 0) + (r.rift || 0);
+      lvlToast(hunterXp(save, [60, 100, 150][i]));
       writeSave(); sfx.buy(); refresh(); api.toast(`Challenge reward: ${rewardLine(r)}`, '#ffd24a');
       openChallenges();
     }));
@@ -149,6 +251,7 @@ export function createMenu(api) {
       if (st.bonus || !st.claimed.every(Boolean)) return;
       st.bonus = true;
       save.coins += CH_BONUS.coins; save.amber += CH_BONUS.amber; save.rift = (save.rift || 0) + CH_BONUS.rift;
+      lvlToast(hunterXp(save, 200));
       writeSave(); sfx.buy(); refresh(); api.toast(`All three done! ${rewardLine(CH_BONUS)}`, '#ffd24a');
       openChallenges();
     };
@@ -436,6 +539,7 @@ export function createMenu(api) {
       <p class="resSub"><span>${icon(r.mode.id)} ${r.mode.name}</span><span style="color:${r.diff.color}">${r.diff.name}</span><span>${esc(r.reason || '')}</span></p>
       <div class="statRow big"><span>${icon('kills')}${r.kills} kills</span><span>${icon('fossil')}${r.fossils} fossils</span>${r.score ? `<span>${icon('trophy')}${r.score} points</span>` : ''}</div>
       <div class="rewards">${r.coins ? `<span class="cur coins">${icon('coins')}+${r.coins.toLocaleString()}</span>` : ''}${r.amber ? `<span class="cur amber">${icon('amber')}+${r.amber}</span>` : ''}<span class="xp">${icon('xp')}+${r.xp} XP</span>${r.levelUps ? `<span class="lv">Level up${r.levelUps > 1 ? ' ×' + r.levelUps : ''}</span>` : ''}</div>
+      ${r.hunter ? `<div class="huRes"><span>Hunter level ${r.hunter.lvl}</span><div class="chBar"><i style="width:${r.hunter.lvl >= HUNTER_MAX ? 100 : 100 * r.hunter.xp / hunterNext(r.hunter.lvl)}%"></i></div>${r.hunterUps ? `<b>Level up! +${r.hunterUps} perk point${r.hunterUps > 1 ? 's' : ''}</b>` : ''}</div>` : ''}
       ${r.firstClear ? `<div class="news">First clear on ${r.diff.name}: +${r.diff.amber} amber</div>` : ''}
       ${r.mode.id === 'roam' ? '<p class="muted">Fossils you carry stay with you. Sell them to Sam at camp.</p>' : ''}
       ${board}
