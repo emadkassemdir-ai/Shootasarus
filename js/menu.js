@@ -5,14 +5,14 @@
  * anyone else copy, rehost or strip the protection from it.
  */
 // The main menu: play, game modes, multiplayer, dinos, gacha, armory, Rift Shop and settings.
-import { RARITIES, RARITY_LIST, GUNS, DINOS, CATEGORIES } from './data.js?v=6b201ad4';
-import { icon } from './icons.js?v=6b201ad4';
+import { RARITIES, RARITY_LIST, GUNS, DINOS, CATEGORIES } from './data.js?v=6b2021f0';
+import { icon } from './icons.js?v=6b2021f0';
 import {
   CURRENCIES, DIFFICULTIES, MODES, MUTATORS, mutMult, modeById, ABILITIES, CHARACTERS, charById, charStats, SKINS, SKIN_STYLES, skinById,
   BANNERS, rollOnce, grantItem, itemName, riftPrice, RIFT_EXCHANGE, DAILY, dayKey, xpToNext, levelCost, MAX_LEVEL, MAX_STARS,
   gunLevelMult, MAX_GUN_LEVEL, speciesOf, todaysChallenges, chState, chClaimable, CH_REWARD, CH_BONUS, BOUNTIES, bountyReward,
   PERK_TREES, PERKS, perkRank, perkSpent, perkPoints, canPerk, hunterNext, hunterXp, HUNTER_MAX, PET_MAX_LVL, petNext, petStats, denSize, petSlots,
-} from './meta.js?v=6b201ad4';
+} from './meta.js?v=6b2021f0';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]);
