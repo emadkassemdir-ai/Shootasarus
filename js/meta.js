@@ -12,7 +12,7 @@
 // Meta game: coins, characters, skins, gacha banners, levels, difficulties and modes.
 // Everything is earned by playing. There is nothing to buy with real money.
 // ---------------------------------------------------------------------------
-import { RARITIES, RARITY_LIST, GUNS, DINOS } from './data.js?v=6b2022fe';
+import { RARITIES, RARITY_LIST, GUNS, DINOS } from './data.js?v=6b205feb';
 
 export const CURRENCIES = {
   coins: { name: 'Coins', icon: 'coins', color: '#ffd24a', how: 'Earned by selling fossils (5 each) and finishing modes.' },
@@ -51,6 +51,9 @@ export const MODES = [
   { id: 'stalker', name: 'The Stalker', icon: 'stalker', color: '#b98dff', mp: 'coop', goal: 'Night and fog. Find eight shards while something you cannot kill hunts you.', clear: 'Escape with 8 shards', party: true },
   { id: 'lavarise', name: 'Lava Rising', icon: 'lavarise', color: '#ff6a2a', mp: 'coop', goal: 'The valley floods with lava. Climb, keep climbing, and do not fall in.', clear: 'Survive 4:00', party: true },
   { id: 'koth', name: 'King of the Hill', icon: 'koth', color: '#ffe082', mp: 'pvp', goal: 'Stand in the ring alone to score. It moves every 40 seconds. First to 60 points.', clear: '60 points', party: true },
+  // the Amber Saga update
+  { id: 'saga', name: 'The Amber Saga', icon: 'saga', color: '#ffb030', mp: 'coop', goal: 'The story. Six chapters from camp to the crater, with Sam and a voice on the radio. Alone or with friends.', clear: 'Finish the chapter', fresh: true },
+  { id: 'titan', name: 'Titan Hunt', icon: 'titan', color: '#ff9a1f', mp: 'coop', goal: 'The Amber Titan, straight away. Shoot its glowing crystals, jump its shockwaves, bring it down.', clear: 'Defeat the Titan', fresh: true },
 ];
 // Mutators: twists you can switch on for any mode. mult changes coins and XP.
 export const MUTATORS = [
@@ -116,6 +119,7 @@ const STYLE_IDS = Object.keys(SKIN_STYLES);
 // look: the legend's own colour style (at half strength).
 // ---------------------------------------------------------------------------
 const C = (id, name, species, rarity, ability, hp, dmg, spd, bio, look = null) => ({ id, name, species, rarity, ability, hp, dmg, spd, bio, look, legend: !!look });
+const X = (id, name, species, rarity, ability, hp, dmg, spd, bio, look, how) => ({ ...C(id, name, species, rarity, ability, hp, dmg, spd, bio, look), excl: how });
 export const CHARACTERS = [
   C('c_trike', 'Triceratops', 'Triceratops', 'Common', 'charge', 1.25, 0.95, 0.95, 'Three horns, one bad mood.'),
   C('c_psitta', 'Psittacosaurus', 'Psittacosaurus', 'Common', 'magnet', 0.85, 1, 1.1, 'Small, quick and very good at finding bones.'),
@@ -146,6 +150,11 @@ export const CHARACTERS = [
   C('l_abyss', 'Abyss Spino', 'Spinosaurus', 'Exotic', 'roar', 1.55, 1.3, 1.05, 'Rose from the bottom of Bone Lake.', 'galaxy'),
   C('l_crystal', 'Crystal Para', 'Parasaurolophus', 'Legendary', 'heal', 1.2, 1.1, 1.1, 'Its crest sings like a wine glass.', 'crystal'),
   C('l_amber', 'Amber Star Rex', 'Rampage', 'Primeval', 'meteor', 1.8, 1.45, 1.1, 'Grew inside the Amber Star itself. The last thing the meteor brought.', 'amber'),
+  // The Amber Saga: earned only from the Amber Pass and the story, never from eggs or the shop
+  X('x_cinder', 'Cinder Raptor', 'Velociraptor', 'Epic', 'frenzy', 1.05, 1.2, 1.2, 'Ran out of Mount Cinder with its tail on fire. It never stopped running.', 'lava', 'Amber Pass tier 15'),
+  X('x_scar', 'Scarback Spino', 'Spinosaurus', 'Exotic', 'roar', 1.55, 1.3, 1.05, 'Guarded the Rift Scar for three years. Then it met you.', 'shadow', 'Amber Pass tier 30'),
+  X('x_eclipse', 'Eclipse Rex', 'Trex', 'Primeval', 'meteor', 1.75, 1.45, 1.1, 'Seen once, during the eclipse. Some say it ate the sun.', 'galaxy', 'Amber Pass tier 50'),
+  X('x_titan', 'Amber Titan', 'Brachiosaurus', 'Primeval', 'stomp', 2.1, 1.35, 0.95, 'The giant that slept under the crater. Now it walks with you.', 'amber', 'Finish The Amber Saga'),
 ];
 export const charById = (id) => CHARACTERS.find((c) => c.id === id) || CHARACTERS[10];
 // Everyone starts with the six dinos that were free before the gacha arrived.
@@ -192,17 +201,17 @@ export const RIFT_FROM_DUPE = { Common: 2, Uncommon: 4, Rare: 8, Epic: 15, Mythi
 export const BANNERS = {
   egg: {
     name: 'Dino Egg', icon: 'gacha', kind: 'char', cur: 'coins', cost: 300, cost10: 2700,
-    desc: 'Any of the 28 dinos can hatch. Duplicates add a star.',
+    get desc() { return `Any of the ${CHARACTERS.filter((c) => !c.excl).length} dinos can hatch. Duplicates add a star.`; },
     rates: { Common: 30, Uncommon: 25, Rare: 18, Epic: 12, Mythic: 7, Legendary: 5, Exotic: 2.3, Primeval: 0.7 },
     pity: { at: 50, min: 'Legendary' }, soft: { every: 10, min: 'Epic' },
-    pool: () => CHARACTERS.map((c) => c.id),
+    pool: () => CHARACTERS.filter((c) => !c.excl).map((c) => c.id),
   },
   legend: {
     name: 'Legend Egg', icon: 'legend', kind: 'char', cur: 'amber', cost: 50, cost10: 450,
     desc: 'Only legends and the rarest classics are inside.',
     rates: { Rare: 35, Epic: 28, Mythic: 18, Legendary: 12, Exotic: 5, Primeval: 2 },
     pity: { at: 40, min: 'Exotic' }, soft: { every: 10, min: 'Mythic' },
-    pool: () => CHARACTERS.filter((c) => c.legend || RARITIES[c.rarity].order >= 6).map((c) => c.id),
+    pool: () => CHARACTERS.filter((c) => !c.excl && (c.legend || RARITIES[c.rarity].order >= 6)).map((c) => c.id),
   },
   crate: {
     name: 'Gun Crate', icon: 'crate', kind: 'gun', cur: 'coins', cost: 150, cost10: 1350,
@@ -213,7 +222,7 @@ export const BANNERS = {
   },
   skin: {
     name: 'Skin Capsule', icon: 'palette', kind: 'skin', cur: 'amber', cost: 30, cost10: 270,
-    desc: '84 skins, three for every dino.',
+    get desc() { return `${SKINS.length} skins, three for every dino.`; },
     rates: { Epic: 55, Legendary: 30, Exotic: 12, Primeval: 3 },
     pity: { at: 30, min: 'Exotic' }, soft: { every: 10, min: 'Legendary' },
     pool: () => SKINS.map((s) => s.id),
@@ -305,6 +314,7 @@ export const CHALLENGES = [
   { id: 'nades', n: [3, 8, 15], text: (n) => `Throw ${n} frag grenades` },
   { id: 'raids', n: [1, 1, 2], text: (n) => n > 1 ? `Beat ${n} raids on your base` : 'Beat a raid on your base' },
   { id: 'hardclear', n: [1, 1, 2], text: (n) => n > 1 ? `Clear ${n} modes on Hard or Impossible` : 'Clear a mode on Hard or Impossible' },
+  { id: 'crystals', n: [2, 4, 8], text: (n) => `Shatter ${n} crystals on the Amber Titan` },
 ];
 export const CH_REWARD = [{ coins: 300, amber: 10 }, { coins: 650, amber: 20 }, { coins: 1100, amber: 35, rift: 30 }];
 export const CH_BONUS = { coins: 500, amber: 50, rift: 50 };
@@ -447,7 +457,64 @@ export function migrateSave(save) {
   save.gear = Object.assign({ grenade: 0, trap: 0, medkit: 0, grapple: 0 }, save.gear || {});
   save.gadget = save.gadget || 'grenade';
   save.base = Array.isArray(save.base) ? save.base.filter((p) => p && typeof p.x === 'number' && typeof p.z === 'number').slice(0, 60) : [];
+  save.pass = Object.assign({ xp: 0, claimed: [], season: PASS.season }, save.pass || {});
+  if (!Array.isArray(save.pass.claimed)) save.pass.claimed = [];
+  save.saga = Object.assign({ done: [], pick: 0 }, save.saga || {});
+  if (!Array.isArray(save.saga.done)) save.saga.done = [];
+  save.titans = save.titans || 0;
   chState(save);
   return save;
 }
 export const speciesOf = (charId) => DINOS.find((d) => d.id === charById(charId).species);
+
+// ---------------------------------------------------------------------------
+// The Amber Pass: a free season pass. Everything you play fills it; nothing is bought.
+// ---------------------------------------------------------------------------
+export const PASS = { name: 'Amber Pass', season: 1, tiers: 50, per: 400 };
+export const passTier = (save) => Math.min(PASS.tiers, Math.floor(((save.pass && save.pass.xp) || 0) / PASS.per));
+export const PASS_REWARDS = (() => {
+  const out = [];
+  for (let t = 1; t <= PASS.tiers; t++) {
+    let r;
+    if (t === 15) r = { kind: 'char', id: 'x_cinder' };
+    else if (t === 30) r = { kind: 'char', id: 'x_scar' };
+    else if (t === 50) r = { kind: 'char', id: 'x_eclipse' };
+    else if (t % 10 === 0) r = { kind: 'skin', rarity: t >= 40 ? 'Primeval' : 'Exotic' };
+    else if (t % 5 === 0) r = { kind: 'gun', rarity: t >= 35 ? 'Exotic' : t >= 20 ? 'Legendary' : 'Epic' };
+    else if (t % 4 === 0) r = { rift: 30 + t * 2 };
+    else if (t % 3 === 0) r = { amber: 20 + t };
+    else if (t % 2 === 0) r = { wood: 25, stone: 25, gear: { grenade: 2, medkit: 1 } };
+    else r = { coins: 400 + t * 50 };
+    out.push(r);
+  }
+  return out;
+})();
+// Pass XP; returns how many tiers you went up
+export function passXp(save, n) {
+  const before = passTier(save);
+  save.pass.xp = Math.min(PASS.tiers * PASS.per, (save.pass.xp || 0) + Math.max(0, Math.round(n)));
+  return passTier(save) - before;
+}
+export const passClaimable = (save) => { const t = passTier(save); let n = 0; for (let i = 1; i <= t; i++) if (!save.pass.claimed.includes(i)) n++; return n; };
+// Claim one tier. Returns a short line saying what you got, or null.
+export function claimPass(save, t, rng = Math.random) {
+  if (t < 1 || t > passTier(save) || save.pass.claimed.includes(t)) return null;
+  const r = PASS_REWARDS[t - 1];
+  save.pass.claimed.push(t);
+  const bits = [];
+  if (r.coins) { save.coins += r.coins; bits.push(`${r.coins.toLocaleString()} coins`); }
+  if (r.amber) { save.amber += r.amber; bits.push(`${r.amber} amber`); }
+  if (r.rift) { save.rift = (save.rift || 0) + r.rift; bits.push(`${r.rift} rift coins`); }
+  if (r.wood) { save.res.wood += r.wood; save.res.stone += r.stone || 0; bits.push(`${r.wood} wood, ${r.stone || 0} stone`); }
+  if (r.gear) { for (const [k, n] of Object.entries(r.gear)) save.gear[k] = (save.gear[k] || 0) + n; bits.push(Object.entries(r.gear).map(([k, n]) => `${n} ${k}${n > 1 ? 's' : ''}`).join(', ')); }
+  if (r.kind === 'char') { const g = grantItem(save, { kind: 'char', id: r.id, rarity: charById(r.id).rarity }); bits.push(`${charById(r.id).name} (${g.note})`); }
+  if (r.kind === 'gun' || r.kind === 'skin') {
+    const all = r.kind === 'gun' ? GUNS.filter((g) => g.rarity === r.rarity).map((g) => g.id) : SKINS.filter((s) => s.rarity === r.rarity).map((s) => s.id);
+    const fresh = all.filter((id) => !(r.kind === 'gun' ? save.owned : save.skins).includes(id));
+    const pick = (fresh.length ? fresh : all)[Math.floor(rng() * (fresh.length ? fresh : all).length)];
+    if (pick) { const g = grantItem(save, { kind: r.kind, id: pick, rarity: r.rarity }); bits.push(`${itemName(r.kind, pick)} (${g.note})`); }
+  }
+  return bits.join(', ');
+}
+export const passRewardText = (r) => r.kind === 'char' ? charById(r.id).name : r.kind === 'gun' ? `${r.rarity} gun` : r.kind === 'skin' ? `${r.rarity} skin` : r.coins ? `${r.coins.toLocaleString()} coins` : r.amber ? `${r.amber} amber` : r.rift ? `${r.rift} rift coins` : 'Supplies';
+export const passRewardIcon = (r) => r.kind === 'char' ? 'dinos' : r.kind === 'gun' ? 'armory' : r.kind === 'skin' ? 'palette' : r.coins ? 'coins' : r.amber ? 'amber' : r.rift ? 'rift' : 'craft';

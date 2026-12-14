@@ -10,17 +10,17 @@
 
 A 3D browser game: you play as a dinosaur with a gun. Hunt wild dinos, collect their fossils,
 sell them for **coins**, pull new dinos, guns and skins from the gachas, level your dinos up and
-play **15 game modes** alone or with friends online. **Free to play**: everything is earned in the game,
+play a **6-chapter story campaign** and **17 game modes** alone or with friends online. **Free to play**: everything is earned in the game,
 nothing costs real money.
 
 **Play:** serve the folder with any static web server (for example GitHub Pages) and open `index.html`.
 It won't run straight from `file://` because the browser blocks module/model loading there.
 
 ## Main menu
-**▶ PLAY** starts your selected mode. The menu also has: **Modes**, **Multiplayer**, **Dinos** (your collection),
+**▶ PLAY** starts your selected mode. The menu also has: **Story**, **Modes**, **Amber Pass**, **Multiplayer**, **Dinos** (your collection),
 **Gacha**, **Armory**, **Rift Shop**, **Journal** and **Settings**, plus a **daily reward** (7-day streak).
 
-## 15 game modes
+## 17 game modes
 | Mode | Goal |
 |---|---|
 | 🌋 Free Roam | Explore Ember Valley, hunt and sell fossils at camp, find the 9 journal pages |
@@ -38,6 +38,8 @@ It won't run straight from `file://` because the browser blocks module/model loa
 | 👻 The Stalker | Night and fog: find 8 shards while something unkillable hunts you |
 | 🌋 Lava Rising | The valley floods with lava. Survive 4 minutes on high ground |
 | 👑 King of the Hill | PvP: hold the moving ring alone. First to 60 points |
+| 📖 The Amber Saga | The story campaign (see below), solo or co-op |
+| 🦕 Titan Hunt | Bring down the Amber Titan, a 40 m world boss. 3 lives each |
 
 PvP modes fill empty spots with bots, so they work solo too.
 
@@ -76,7 +78,7 @@ Every 10th pull is guaranteed a good rarity (Epic or better on the Dino Egg and 
 
 ## Dinos, characters and skins
 - **8 rarities**: Common, Uncommon, Rare, Epic, Mythic, Legendary, Exotic and Primeval.
-- **28 characters**: the 16 species below plus 12 legends (for example *Ember Rex*, *Frostbite Raptor* and *Abyss Spino*), each with its own ability (Q):
+- **32 characters**: the 16 species below, 12 legends and 4 exclusives you can't pull from eggs (3 from the Amber Pass, the Amber Titan from the story). Legends include *Ember Rex*, *Frostbite Raptor* and *Abyss Spino*, each with its own ability (Q):
   Rift Dash, Horn Charge, Terror Roar, Quake Stomp, Bone Shield, Venom Spit, Herd Call, Camouflage,
   Fossil Sense, Take Flight, Amber Meteor or Frenzy.
 - **Leveling**: dinos earn XP in every match; you can also train them with coins. Up to level 50. Each level adds HP, damage and speed; each star adds 8%.
@@ -143,10 +145,23 @@ and you woke up as one of them, still with a human mind. The valley is about **1
 - **Raids**: build a real base in Free Roam and predator packs come for it. Beat them for coins, wood and stone.
 - Everything works in multiplayer: the host keeps the base, everyone can build on it.
 
+## The Amber Saga
+- **Story campaign**: 6 chapters with Sam (the camp ranger) and Dr. Vera Holt on the radio. Hunt, gather,
+  build, track down radio notes, hold the line at the volcano and fight named bosses: *Old Jaw*, *Cinderjaw*
+  and *Scarback*, before *Titanfall*. A waypoint always points to the next objective. Play solo or with friends;
+  the first clear of each chapter pays big, replays pay a little.
+- **The Amber Titan**: a giant world boss. Its hide shrugs off bullets, so shoot the glowing **amber crystals** on
+  its back and sides: each one you break stuns it and opens it up. Jump its shockwaves and dodge the meteors.
+  At half health it grows new crystals and gets angrier. It also wanders into **Free Roam** now and then.
+- **Amber Pass**: a free 50-tier season pass. Earn pass XP from every match, the story, Titans, daily rewards and
+  challenges. Tiers give coins, amber, rift coins, materials, guns, skins and 3 exclusive dinos:
+  *Cinder Raptor* (tier 15), *Scarback Spino* (tier 30) and *Eclipse Rex* (tier 50).
+- **Boss health bars** for every boss.
+
 ## Controls
 WASD move · Shift sprint · Space jump · Mouse aim · Left click shoot · Right click aim/scope ·
 R reload · 1–4 switch gun slot · Q ability · C dodge roll · Tab scoreboard · Esc pause · E talk / gather / workbench · J journal · M mute ·
-F ride your dino · G use gadget · V switch gadget · B build (1–8 pick, click place, R rotate, X remove)
+F ride your dino · G use gadget · V switch gadget · B build (1–8 pick, click place, R rotate, X remove) · Enter / tap skip dialogue
 
 ## Files
 - `index.html`, `css/style.css`: page and UI

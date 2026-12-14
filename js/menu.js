@@ -5,14 +5,15 @@
  * anyone else copy, rehost or strip the protection from it.
  */
 // The main menu: play, game modes, multiplayer, dinos, gacha, armory, Rift Shop and settings.
-import { RARITIES, RARITY_LIST, GUNS, DINOS, CATEGORIES } from './data.js?v=6b2022fe';
-import { icon } from './icons.js?v=6b2022fe';
+import { RARITIES, RARITY_LIST, GUNS, DINOS, CATEGORIES, SAGA } from './data.js?v=6b205feb';
+import { icon } from './icons.js?v=6b205feb';
 import {
   CURRENCIES, DIFFICULTIES, MODES, MUTATORS, mutMult, modeById, ABILITIES, CHARACTERS, charById, charStats, SKINS, SKIN_STYLES, skinById,
   BANNERS, rollOnce, grantItem, itemName, riftPrice, RIFT_EXCHANGE, DAILY, dayKey, xpToNext, levelCost, MAX_LEVEL, MAX_STARS,
   gunLevelMult, MAX_GUN_LEVEL, speciesOf, todaysChallenges, chState, chClaimable, CH_REWARD, CH_BONUS, BOUNTIES, bountyReward,
   PERK_TREES, PERKS, perkRank, perkSpent, perkPoints, canPerk, hunterNext, hunterXp, HUNTER_MAX, PET_MAX_LVL, petNext, petStats, denSize, petSlots,
-} from './meta.js?v=6b2022fe';
+  PASS, PASS_REWARDS, passTier, passXp, passClaimable, claimPass, passRewardText, passRewardIcon,
+} from './meta.js?v=6b205feb';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]);
@@ -37,7 +38,9 @@ export function createMenu(api) {
     </div>
     <div class="mNav">
       <button id="mPlay" class="mPlayBtn">${icon('play')}Play<small id="mPlaySub"></small></button>
+      <button data-go="story" class="mHot">${icon('saga')}Story<small id="stBadge"></small></button>
       <button data-go="modes">${icon('modes')}Game Modes</button>
+      <button data-go="pass" class="mHot">${icon('pass')}Amber Pass<small id="paBadge"></small></button>
       <button data-go="challenges">${icon('trophy')}Challenges<small id="chBadge"></small></button>
       <button data-go="hunter">${icon('xp')}Hunter<small id="huBadge"></small></button>
       <button data-go="den">${icon('tent')}Den<small id="denCount"></small></button>
@@ -68,24 +71,26 @@ export function createMenu(api) {
       <button class="btn alt small" id="mChange">Change dino</button></div>`;
     $('mChange').onclick = () => go('dinos');
     const m = modeById(save.mode), d = DIFFICULTIES[save.diff];
-    $('mPlaySub').innerHTML = `${icon(m.id)}${m.name} <span>/ ${d.name}</span>`;
+    $('mPlaySub').innerHTML = `${icon(m.id)}${m.id === 'saga' ? `Story: ${SAGA[save.saga.pick | 0].title}` : m.name} <span>/ ${d.name}</span>`;
   }
   function refresh() { wallet(); charCard(); badge(); }
   function badge() {
     const b = $('chBadge'); if (b) b.innerHTML = chClaimable(save) ? '<i class="chDot">Claim</i>' : '';
     const h = $('huBadge'); if (h) h.innerHTML = perkPoints(save) > 0 ? `<i class="chDot">+${perkPoints(save)}</i>` : `Lv ${save.hunter.lvl}`;
     const d = $('denCount'); if (d) d.textContent = `${save.pets.length}/${denSize(save)}`;
+    const pa = $('paBadge'); if (pa) pa.innerHTML = passClaimable(save) ? `<i class="chDot">${passClaimable(save)}</i>` : `Tier ${passTier(save)}`;
+    const sb = $('stBadge'); if (sb) { const n = SAGA.filter((_, i) => save.saga.done[i]).length; sb.textContent = n >= SAGA.length ? 'Complete' : `${n} / ${SAGA.length}`; }
   }
 
   function show() {
     root.classList.remove('hidden');
     refresh();
-    if (!save.seenFrontier) whatsNew(); else daily();
+    if (!save.seenSaga) whatsNew(); else daily();
   }
   function hide() { root.classList.add('hidden'); $('panel').classList.add('hidden'); screen = null; }
 
   function go(where) {
-    ({ hunter: openHunter, den: openDen, challenges: openChallenges, modes: openModes, mp: openMP, dinos: openDinos, gacha: openGacha, armory: () => openArmory(false), shop: openShop, journal: api.openJournal, settings: openSettings })[where]();
+    ({ story: openStory, pass: openPass, hunter: openHunter, den: openDen, challenges: openChallenges, modes: openModes, mp: openMP, dinos: openDinos, gacha: openGacha, armory: () => openArmory(false), shop: openShop, journal: api.openJournal, settings: openSettings })[where]();
   }
   function panel(html, cls = 'menuPanel') { api.openPanel(html, cls); }
   function play() {
@@ -108,8 +113,9 @@ export function createMenu(api) {
     $('dClaim').onclick = () => {
       save.daily.last = today; save.daily.streak = streak;
       save.coins += r.coins; save.amber += r.amber;
+      passXp(save, 150);
       writeSave(); sfx.buy(); refresh();
-      api.toast(`+${r.coins} coins, +${r.amber} amber`, '#ffd24a');
+      api.toast(`+${r.coins} coins, +${r.amber} amber, +150 Amber Pass XP`, '#ffd24a');
       api.closePanel();
     };
   }
@@ -119,29 +125,85 @@ export function createMenu(api) {
   function whatsNew() {
     screen = 'whatsnew';
     const rows = [
-      ['saddle', 'Ride your dinos', 'Walk up to a dino you tamed and press F (or the saddle button) to ride it. It runs faster than you, takes most of the bites, and C makes it charge through a pack. You can still shoot from its back.'],
-      ['axe', 'Wood and stone', 'Logs and rock piles are all over the valley. Press E next to one to chop or break it.'],
-      ['craft', 'Workbench and gadgets', 'Craft at the workbench by the campfire: frag grenades, bear traps, medkits and a grapple hook that zips you to trees, cliffs and dinos. G uses a gadget, V switches between them.'],
-      ['build', 'Build a base', 'Press B (or the hammer) in Free Roam or the survival modes: palisade walls, spike fences, auto turrets, a ballista, a cannon, campfires that heal, a tent to respawn at and a workbench of your own. Your Free Roam base is saved.'],
-      ['wall', 'Raids', 'Build a real base in Free Roam and packs of predators will come for it. Hold the walls to win coins, wood and stone.'],
-      ['users', 'With friends', 'Riding, gadgets and building all work in multiplayer. Everyone builds the same base.'],
+      ['saga', 'The Amber Saga: a story campaign', 'Six chapters with Sam Marrow and a new voice on the radio, from your first hunt to the crater. Quests, waypoints, boss fights, alone or with friends. Open Story on the main menu.'],
+      ['titan', 'The Amber Titan', 'A giant made of amber. Bullets bounce off its hide, so shoot the glowing crystals on its body. Jump over its shockwaves and dodge the amber meteors. It rises in Free Roam as a world event, and you can fight it any time in the new Titan Hunt mode.'],
+      ['pass', 'The Amber Pass (free)', '50 tiers filled by everything you play. Coins, amber, rift coins, guns, skins and three dinos you can only get here: Cinder Raptor, Scarback Spino and Eclipse Rex. Free, like everything else.'],
+      ['worldboss', 'Boss health bars', 'Bosses, bounties and the Titan now show a health bar at the top of the screen.'],
+      ['dinos', 'Story reward: the Amber Titan', 'Finish the last chapter and the Titan joins your collection as a playable dino.'],
+      ['frontier', 'Still here: the Frontier', 'Ride your dinos (F), gather (E), craft at the workbench, throw gadgets (G) and build a base (B).'],
     ];
-    panel(`<h2>${icon('frontier')}The Frontier Update</h2><p class="muted">Ride your dinos, gather, craft and build. The valley is yours to hold now.</p>
+    panel(`<h2>${icon('saga')}The Amber Saga Update</h2><p class="muted">The biggest update yet: a story, a giant, and a free season pass.</p>
       <div class="wnList">${rows.map(([ic, t, d]) => `<div class="wn">${icon(ic)}<div><b>${t}</b><p>${d}</p></div></div>`).join('')}</div>
-      <p>Starter kit: ${icon('wood')} 30 wood, ${icon('stone')} 30 stone, 3 grenades, 2 medkits, 3 grapples and a bear trap${save.seenParty ? '' : `, plus ${cur('amber', 60)}`}.</p>
-      <div class="btnRow"><button class="btn big" id="wnGo">Let's go</button><button class="btn alt big" id="wnPerks">Play Free Roam</button></div>`);
+      <p>Welcome gift: ${cur('amber', 100)} and a head start on the Amber Pass (tier 2)${save.seenFrontier ? '' : `, plus the Frontier starter kit (${icon('wood')} 30 wood, ${icon('stone')} 30 stone and gadgets)`}.</p>
+      <div class="btnRow"><button class="btn big" id="wnPerks">Start the story</button><button class="btn alt big" id="wnGo">Later</button></div>`);
     const done = (next) => {
-      if (!save.seenFrontier) {
-        save.seenFrontier = 1;
-        save.res.wood += 30; save.res.stone += 30;
-        for (const [k, n] of [['grenade', 3], ['medkit', 2], ['grapple', 3], ['trap', 1]]) save.gear[k] = (save.gear[k] || 0) + n;
-        if (!save.seenParty) { save.seenParty = 1; save.seenWild = 1; save.amber += 60; save.hunter.lvl = Math.max(save.hunter.lvl, 1); }
+      if (!save.seenSaga) {
+        save.seenSaga = 1;
+        save.amber += 100; passXp(save, PASS.per * 2);
+        if (!save.seenFrontier) {
+          save.seenFrontier = 1;
+          save.res.wood += 30; save.res.stone += 30;
+          for (const [k, n] of [['grenade', 3], ['medkit', 2], ['grapple', 3], ['trap', 1]]) save.gear[k] = (save.gear[k] || 0) + n;
+          if (!save.seenParty) { save.seenParty = 1; save.seenWild = 1; save.amber += 60; save.hunter.lvl = Math.max(save.hunter.lvl, 1); }
+        }
         writeSave(); sfx.buy();
       }
       refresh(); next();
     };
     $('wnGo').onclick = () => done(() => { api.closePanel(); });
-    $('wnPerks').onclick = () => done(() => { api.closePanel(); save.mode = 'roam'; writeSave(); if (!net.online) api.startGame('roam', save.diff, { mut: save.mut }); });
+    $('wnPerks').onclick = () => done(() => { openStory(); });
+  }
+
+  // ---------------------------------------------------------------- the story
+  const sagaOpen = () => { let k = 0; while (k < SAGA.length && save.saga.done[k]) k++; return Math.min(k, SAGA.length - 1); };
+  function openStory() {
+    screen = 'story';
+    const open = sagaOpen();
+    const rows = SAGA.map((C, i) => {
+      const done = !!save.saga.done[i], locked = i > open && !done, next = i === open && !done;
+      const R = C.reward;
+      return `<div class="sagaCh ${done ? 'done' : ''} ${next ? 'next' : ''} ${locked ? 'locked' : ''}"><span class="scNum">${i + 1}</span>
+        <div class="scInfo"><b>${esc(C.title)}</b>${done ? ` <small class="muted">${icon('trophy')} Done</small>` : ''}<p>${locked ? 'Finish the chapter before this one to unlock it.' : esc(C.blurb)}</p>
+        <div class="scRew">${done ? '<span>Replay: a smaller reward</span>' : `${cur('coins', R.coins)}${cur('amber', R.amber)}<span>${icon('pass')} +${R.pass} pass XP</span>${R.char ? `<span>${icon('dinos')} The Amber Titan, playable</span>` : ''}`}</div></div>
+        ${locked ? `<span class="muted">${icon('lock')}</span>` : `<button class="btn ${next ? '' : 'alt'}" data-ch="${i}">${done ? 'Replay' : 'Play'}</button>`}</div>`;
+    }).join('');
+    panel(`<h2>${icon('saga')}The Amber Saga <small>${SAGA.filter((_, i) => save.saga.done[i]).length} / ${SAGA.length} chapters</small></h2>
+      <p class="muted">Three years after the Amber Star fell, something under the valley is still drinking its amber. Play the chapters in order, alone or with friends (the host's chapter is played). A golden marker always shows where to go next. Difficulty: <b style="color:${DIFFICULTIES[save.diff].color}">${DIFFICULTIES[save.diff].name}</b> (change it in Game Modes).</p>
+      <div class="sagaList">${rows}</div>`);
+    $('panelBody').querySelectorAll('[data-ch]').forEach((b) => (b.onclick = () => {
+      save.saga.pick = +b.dataset.ch; save.mode = 'saga'; writeSave(); refresh();
+      if (net.online) { openMP(); return; }
+      api.startGame('saga', save.diff, { mut: save.mut, ch: save.saga.pick });
+    }));
+  }
+
+  // ---------------------------------------------------------------- the Amber Pass
+  function openPass(news = '') {
+    screen = 'pass';
+    const tier = passTier(save), xp = save.pass.xp, maxed = tier >= PASS.tiers;
+    const pct = maxed ? 100 : 100 * (xp - tier * PASS.per) / PASS.per;
+    const tiles = PASS_REWARDS.map((r, i) => {
+      const t = i + 1, got = save.pass.claimed.includes(t), ready = t <= tier && !got, big = r.kind === 'char';
+      return `<div class="pTile ${big ? 'big' : ''} ${got ? 'got' : ready ? 'ready' : t > tier ? 'locked' : ''}"><small>Tier ${t}</small>${icon(passRewardIcon(r))}<span>${esc(passRewardText(r))}</span>
+        ${got ? `<small>${icon('trophy')} Claimed</small>` : ready ? `<button class="btn small" data-pt="${t}">Claim</button>` : `<small>${icon('lock')}</small>`}</div>`;
+    }).join('');
+    const n = passClaimable(save);
+    panel(`<h2>${icon('pass')}Amber Pass <small>Season ${PASS.season} · free</small></h2>
+      <div class="passHead"><span class="pTier">${tier}</span><div class="chBar"><i style="width:${pct.toFixed(1)}%"></i></div><span class="muted">${maxed ? 'Every tier unlocked!' : `${xp - tier * PASS.per} / ${PASS.per} XP to tier ${tier + 1}`}</span>
+      ${n ? `<button class="btn" id="paAll">Claim all (${n})</button>` : ''}</div>
+      <p class="muted">Everything fills it: every match, story chapters, daily challenges, the daily reward and the Amber Titan. No real money, ever. Tiers 15, 30 and 50 hold dinos you cannot get anywhere else.</p>
+      ${news ? `<div class="news">${news}</div>` : ''}
+      <div class="passGrid">${tiles}</div>`);
+    const claim = (t) => claimPass(save, t);
+    $('panelBody').querySelectorAll('[data-pt]').forEach((b) => (b.onclick = () => {
+      const got = claim(+b.dataset.pt); if (!got) return;
+      writeSave(); sfx.buy(); refresh(); openPass(`Tier ${b.dataset.pt}: ${esc(got)}`);
+    }));
+    if ($('paAll')) $('paAll').onclick = () => {
+      const lines = [];
+      for (let t = 1; t <= passTier(save); t++) { const got = claim(t); if (got) lines.push(`Tier ${t}: ${esc(got)}`); }
+      writeSave(); sfx.buy(); refresh(); openPass(lines.join('<br>'));
+    };
   }
 
   // ---------------------------------------------------------------- hunter perks
@@ -255,7 +317,7 @@ export function createMenu(api) {
       st.claimed[i] = true;
       const r = CH_REWARD[i];
       save.coins += r.coins || 0; save.amber += r.amber || 0; save.rift = (save.rift || 0) + (r.rift || 0);
-      lvlToast(hunterXp(save, [60, 100, 150][i]));
+      lvlToast(hunterXp(save, [60, 100, 150][i])); passXp(save, [200, 300, 400][i]);
       writeSave(); sfx.buy(); refresh(); api.toast(`Challenge reward: ${rewardLine(r)}`, '#ffd24a');
       openChallenges();
     }));
@@ -263,7 +325,7 @@ export function createMenu(api) {
       if (st.bonus || !st.claimed.every(Boolean)) return;
       st.bonus = true;
       save.coins += CH_BONUS.coins; save.amber += CH_BONUS.amber; save.rift = (save.rift || 0) + CH_BONUS.rift;
-      lvlToast(hunterXp(save, 200));
+      lvlToast(hunterXp(save, 200)); passXp(save, 500);
       writeSave(); sfx.buy(); refresh(); api.toast(`All three done! ${rewardLine(CH_BONUS)}`, '#ffd24a');
       openChallenges();
     };
@@ -272,10 +334,10 @@ export function createMenu(api) {
   // ---------------------------------------------------------------- game modes
   function openModes() {
     screen = 'modes';
-    const cards = [...MODES.filter((m) => m.party), ...MODES.filter((m) => !m.party)].map((m) => {
+    const cards = [...MODES.filter((m) => m.fresh), ...MODES.filter((m) => m.party), ...MODES.filter((m) => !m.party && !m.fresh)].map((m) => {
       const cl = Object.keys(DIFFICULTIES).filter((d) => save.clears[m.id + ':' + d]).map((d) => `<i style="background:${DIFFICULTIES[d].color}" title="Cleared on ${DIFFICULTIES[d].name}"></i>`).join('');
       return `<button class="modeCard ${m.id === save.mode ? 'on' : ''}" data-mode="${m.id}" style="--mc:${m.color}"><span class="mi">${icon(m.id)}</span><b>${m.name}</b>
-        <small>${m.goal}</small><span class="mTags">${m.party ? '<em class="new">New</em>' : ''}${m.mp === 'pvp' ? '<em class="pvp">PvP</em>' : '<em>Co-op</em>'}${m.clear ? `<em class="goal">${m.clear}</em>` : ''}${save.best[m.id] ? `<em>Best ${save.best[m.id]}</em>` : ''}</span><span class="clears">${cl}</span></button>`;
+        <small>${m.goal}</small><span class="mTags">${m.fresh ? '<em class="new">New</em>' : ''}${m.mp === 'pvp' ? '<em class="pvp">PvP</em>' : '<em>Co-op</em>'}${m.clear ? `<em class="goal">${m.clear}</em>` : ''}${save.best[m.id] ? `<em>Best ${save.best[m.id]}</em>` : ''}</span><span class="clears">${cl}</span></button>`;
     }).join('');
     const diffs = Object.entries(DIFFICULTIES).map(([k, d]) => `<button class="diffBtn ${k === save.diff ? 'on' : ''}" data-diff="${k}" style="--dc:${d.color}"><b>${d.name}</b><small>${d.desc}</small>
       <span class="nums"><span>HP ×${d.hp}</span><span>Bite ×${d.dmg}</span><span>Loot ×${d.reward}</span></span></button>`).join('');
@@ -342,6 +404,7 @@ export function createMenu(api) {
       <p class="muted">${host ? 'Send this code to your friends, then start when everyone is in.' : 'Waiting for the host to start.'}</p>
       <div class="lobby">${players}</div>
       ${host ? `<h3>Mode</h3><div class="chipRow">${MODES.map((x) => `<button class="chip ${x.id === st.mode ? 'on' : ''}" data-lm="${x.id}">${icon(x.id)}${x.name}</button>`).join('')}</div>
+        ${st.mode === 'saga' ? `<h3>Chapter</h3><div class="chipRow">${SAGA.map((C, i) => i <= sagaOpen() || save.saga.done[i] ? `<button class="chip ${i === (save.saga.pick | 0) ? 'on' : ''}" data-lch="${i}">${i + 1}. ${esc(C.title)}</button>` : '').join('')}</div>` : ''}
         <h3>Difficulty</h3><div class="chipRow">${Object.entries(DIFFICULTIES).map(([k, x]) => `<button class="chip ${k === st.diff ? 'on' : ''}" data-ld="${k}" style="color:${x.color}">${x.name}</button>`).join('')}</div>
         ${mutHtml(save.mut)}
         <div class="startRow"><button class="btn big" id="lStart">Start ${m.name}</button></div>`
@@ -349,6 +412,7 @@ export function createMenu(api) {
       <button class="btn alt" id="lLeave">Leave room</button>`);
     const body = $('panelBody');
     body.querySelectorAll('[data-lm]').forEach((b) => (b.onclick = () => { st.mode = b.dataset.lm; pushLobby(st); }));
+    body.querySelectorAll('[data-lch]').forEach((b) => (b.onclick = () => { save.saga.pick = +b.dataset.lch; writeSave(); pushLobby(st); }));
     body.querySelectorAll('[data-ld]').forEach((b) => (b.onclick = () => { st.diff = b.dataset.ld; pushLobby(st); }));
     if (host) bindMuts(body, () => { st.mut = save.mut; pushLobby(st); });
     if ($('lStart')) $('lStart').onclick = () => api.hostStart(st.mode, st.diff, save.mut);
@@ -373,12 +437,13 @@ export function createMenu(api) {
     const grid = CHARACTERS.map((c) => {
       const p = save.chars[c.id];
       return `<button class="cCard ${p ? '' : 'locked'} ${c.id === colPick ? 'on' : ''} ${c.id === save.char ? 'using' : ''}" data-c="${c.id}" style="--rc:${rc(c.rarity)}">
-        <b>${p ? esc(c.name) : '???'}</b><small>${c.rarity}${c.legend ? ' Legend' : ''}</small>${p ? `<small>Lv ${p.level} <span class="stars">${stars(p.stars)}</span></small>` : `<small>${icon('lock')} ${esc(speciesOf(c.id).name)}</small>`}</button>`;
+        <b>${p ? esc(c.name) : '???'}</b><small>${c.rarity}${c.excl ? ' Exclusive' : c.legend ? ' Legend' : ''}</small>${p ? `<small>Lv ${p.level} <span class="stars">${stars(p.stars)}</span></small>` : `<small>${icon('lock')} ${esc(speciesOf(c.id).name)}</small>`}</button>`;
     }).join('');
     const c = charById(colPick), p = save.chars[c.id];
     let detail;
     if (!p) {
-      detail = `<h3 style="color:${rc(c.rarity)}">${icon('lock')} Locked</h3><p class="muted">${c.rarity} ${c.legend ? 'Legend' : esc(speciesOf(c.id).name)}</p><p>Hatch it from a ${c.legend || RARITIES[c.rarity].order >= 6 ? 'Dino Egg or Legend Egg' : 'Dino Egg'}, or buy it in the Rift Shop.</p>`;
+      detail = c.excl ? `<h3 style="color:${rc(c.rarity)}">${icon('lock')} Locked</h3><p class="muted">${c.rarity} · exclusive</p><p>${esc(c.bio)}</p><p>Only one way to get it: <b>${esc(c.excl)}</b>. It never comes from eggs or the shop.</p>`
+        : `<h3 style="color:${rc(c.rarity)}">${icon('lock')} Locked</h3><p class="muted">${c.rarity} ${c.legend ? 'Legend' : esc(speciesOf(c.id).name)}</p><p>Hatch it from a ${c.legend || RARITIES[c.rarity].order >= 6 ? 'Dino Egg or Legend Egg' : 'Dino Egg'}, or buy it in the Rift Shop.</p>`;
     } else {
       const st = charStats(c, p), A = ABILITIES[c.ability];
       const skins = SKINS.filter((s) => s.char === c.id);
@@ -505,7 +570,7 @@ export function createMenu(api) {
     const tabs = [['gun', 'armory', 'Guns'], ['char', 'dinos', 'Dinos'], ['skin', 'palette', 'Skins'], ['ex', 'trade', 'Exchange']].map(([k, ic, n]) => `<button class="tab ${k === shopTab ? 'on' : ''}" data-tab="${k}">${icon(ic)}${n}</button>`).join('');
     let items = [];
     if (shopTab === 'gun') items = GUNS.filter((g) => !save.owned.includes(g.id)).map((g) => ({ kind: 'gun', id: g.id, name: g.name, rarity: g.rarity, sub: g.cat }));
-    if (shopTab === 'char') items = CHARACTERS.filter((c) => !save.chars[c.id]).map((c) => ({ kind: 'char', id: c.id, name: c.name, rarity: c.rarity, sub: c.legend ? 'Legend' : 'Classic' }));
+    if (shopTab === 'char') items = CHARACTERS.filter((c) => !save.chars[c.id] && !c.excl).map((c) => ({ kind: 'char', id: c.id, name: c.name, rarity: c.rarity, sub: c.legend ? 'Legend' : 'Classic' }));
     if (shopTab === 'skin') items = SKINS.filter((s) => !save.skins.includes(s.id)).map((s) => ({ kind: 'skin', id: s.id, name: s.name, rarity: s.rarity, sub: save.chars[s.char] ? 'You own this dino' : 'Dino not owned yet' }));
     items.sort((a, b) => RARITIES[a.rarity].order - RARITIES[b.rarity].order);
     const list = shopTab === 'ex'
@@ -572,10 +637,13 @@ export function createMenu(api) {
       <div class="rewards">${r.coins ? `<span class="cur coins">${icon('coins')}+${r.coins.toLocaleString()}</span>` : ''}${r.amber ? `<span class="cur amber">${icon('amber')}+${r.amber}</span>` : ''}<span class="xp">${icon('xp')}+${r.xp} XP</span>${r.levelUps ? `<span class="lv">Level up${r.levelUps > 1 ? ' ×' + r.levelUps : ''}</span>` : ''}</div>
       ${r.hunter ? `<div class="huRes"><span>Hunter level ${r.hunter.lvl}</span><div class="chBar"><i style="width:${r.hunter.lvl >= HUNTER_MAX ? 100 : 100 * r.hunter.xp / hunterNext(r.hunter.lvl)}%"></i></div>${r.hunterUps ? `<b>Level up! +${r.hunterUps} perk point${r.hunterUps > 1 ? 's' : ''}</b>` : ''}</div>` : ''}
       ${r.firstClear ? `<div class="news">First clear on ${r.diff.name}: +${r.diff.amber} amber</div>` : ''}
+      ${r.saga ? `<div class="news">${icon('saga')} ${r.saga.sub} complete: ${esc(r.saga.title)}${r.saga.next ? `. Next chapter unlocked: <b>${esc(r.saga.next)}</b>` : ''}${r.saga.unlock ? `<br>${icon('dinos')} New dino: <b>${esc(r.saga.unlock)}</b>` : ''}</div>` : ''}
+      ${r.pass ? `<div class="huRes"><span>${icon('pass')} Amber Pass +${r.pass} XP · tier ${r.passTier}</span><div class="chBar"><i style="width:${r.passTier >= PASS.tiers ? 100 : 100 * (save.pass.xp - r.passTier * PASS.per) / PASS.per}%"></i></div>${r.passUps ? `<b>Tier up! ${passClaimable(save)} reward${passClaimable(save) === 1 ? '' : 's'} waiting in the Amber Pass</b>` : ''}</div>` : ''}
       ${r.mode.id === 'roam' ? '<p class="muted">Fossils you carry stay with you. Sell them to Sam at camp.</p>' : ''}
       ${board}
       <div class="btnRow"><button class="btn big" id="rAgain">${net.online ? 'Back to room' : 'Play again'}</button><button class="btn alt big" id="rMenu">Main menu</button></div>`);
-    $('rAgain').onclick = () => { if (net.online) { openMP(); return; } api.startGame(r.mode.id, r.diffId, { mut: r.mut }); };
+    if (r.mode.id === 'saga' && r.saga && r.saga.next && !net.online) $('rAgain').textContent = 'Next chapter';
+    $('rAgain').onclick = () => { if (net.online) { openMP(); return; } api.startGame(r.mode.id, r.diffId, { mut: r.mut, ch: save.saga.pick }); };
     $('rMenu').onclick = () => { api.closePanel(); };
   }
 
@@ -585,5 +653,5 @@ export function createMenu(api) {
     refresh();
   }
 
-  return { show, hide, refresh, results, openModes, openArmory, lobbyChanged, netError, panelClosed };
+  return { show, hide, refresh, results, openModes, openArmory, openStory, openPass, lobbyChanged, netError, panelClosed };
 }

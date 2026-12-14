@@ -393,3 +393,91 @@ export const COLLECTOR_LINES = [
   "If you find any of my team's journal pages, read them. They knew more than they had time to tell me.",
   "The T. rexes on Mount Cinder remember faces. So try not to miss.",
 ];
+
+// ---------------------------------------------------------------------------
+// The Amber Saga: the story campaign. Six chapters, played in order, alone or with friends.
+// Steps: talk (lines play), goto (reach a place), hunt (kill the marked dinos), gather, build,
+// collect (pick up glowing things), waves (hold off hunters), hold (stay in the ring),
+// boss (a named dino), crystals (shoot the rift crystals), titan (the Amber Titan).
+// Places: a landmark id, or [x, z].
+// ---------------------------------------------------------------------------
+export const SPEAKERS = {
+  sam: { name: 'Sam Marrow', icon: 'sam', color: '#ffb347' },
+  vera: { name: 'Dr. Vera Holt (radio)', icon: 'radio', color: '#7cd8ff' },
+  you: { name: 'You', icon: 'dinos', color: '#9bd36a' },
+};
+export const SAGA = [
+  {
+    title: 'Ashes of the Star', sub: 'Chapter 1', at: 'camp',
+    blurb: 'Wake up, learn the valley and build your first fire.',
+    reward: { coins: 600, amber: 25, pass: 1200 },
+    steps: [
+      { t: 'talk', lines: [['sam', 'Easy. Easy. You took a bad fall. Do you know where you are?'], ['you', '…I have claws. Why do I have claws?'], ['sam', 'Three years ago the Amber Star hit this valley and cracked time open. Some of us came out of it a little different. You came out a lot different.'], ['sam', 'Good news: you can still hold a gun. Let us see if you can still use one.']] },
+      { t: 'hunt', sp: 'Triceratops', n: 3, at: [70, -30], text: 'Hunt the marked Triceratops' },
+      { t: 'talk', lines: [['sam', 'Not bad. Their fossils keep my Rift Engine running. Now, a camp needs a fire, and a fire needs wood.']] },
+      { t: 'gather', n: 4, text: 'Gather wood or stone (E next to logs and rocks)' },
+      { t: 'build', n: 1, text: 'Build anything (B, then click)' },
+      { t: 'talk', lines: [['sam', 'You learn fast. Good. Listen, I lost contact with my old research team at the Outpost, east of here. Someone has been answering on our radio channel.'], ['sam', 'Go and find out who. Take the gun.']] },
+    ],
+  },
+  {
+    title: 'Static', sub: 'Chapter 2', at: 'outpost',
+    blurb: 'A voice on an old channel. The Research Outpost is not as empty as it looks.',
+    reward: { coins: 900, amber: 35, pass: 1400 },
+    steps: [
+      { t: 'goto', at: 'outpost', r: 26, text: 'Reach the Old Research Outpost' },
+      { t: 'talk', lines: [['vera', '…hello? Is that a person? A walking, shooting person? Oh thank goodness.'], ['vera', 'This is Dr. Vera Holt. I am stuck in the old bunker under the crater rim. My notes are scattered around that outpost. I need them.']] },
+      { t: 'collect', n: 4, at: 'outpost', spread: 28, item: 'note', text: 'Find Vera\'s field notes' },
+      { t: 'talk', lines: [['vera', 'You found them! Wait. Do you hear clicking? That is not good. That is raptors.']] },
+      { t: 'waves', n: 2, at: 'outpost', pool: ['Velociraptor', 'Troodon'], size: 3, text: 'Survive the raptor ambush' },
+      { t: 'talk', lines: [['vera', 'Still alive? Brilliant. My notes say the rifts feed on amber. Something under the valley is collecting it. A lot of it.'], ['vera', 'There is more amber in Bone Lake than anywhere else. Something big lives there. Go and see.']] },
+    ],
+  },
+  {
+    title: 'Old Jaw', sub: 'Chapter 3', at: 'lake',
+    blurb: 'Bone Lake keeps its secrets under the water, and its oldest resident does not share.',
+    reward: { coins: 1200, amber: 45, pass: 1600 },
+    steps: [
+      { t: 'goto', at: [-20, -215], r: 30, text: 'Go to the shore of Bone Lake' },
+      { t: 'collect', n: 5, at: [-20, -225], spread: 45, item: 'amber', text: 'Collect amber from the shallows' },
+      { t: 'talk', lines: [['vera', 'Those readings… the amber is moving. It is being pulled north-east, towards the crater.'], ['vera', 'Also, there is a very large shape behind you. Turn around. Slowly.']] },
+      { t: 'boss', sp: 'Sarcosuchus', name: 'Old Jaw', hp: 9, at: [-20, -235], text: 'Defeat Old Jaw' },
+      { t: 'talk', lines: [['sam', 'You beat Old Jaw? That croc has eaten three of my fences. I owe you a drink.'], ['vera', 'Sam, the readings from the volcano are spiking. If the amber flows through Mount Cinder, we need a beacon there to track it.']] },
+    ],
+  },
+  {
+    title: 'Cinder', sub: 'Chapter 4', at: 'volcano',
+    blurb: 'Light a beacon on the slopes of Mount Cinder and keep it burning.',
+    reward: { coins: 1500, amber: 55, pass: 1800 },
+    steps: [
+      { t: 'goto', at: [-225, 40], r: 28, text: 'Climb to the beacon site on Mount Cinder' },
+      { t: 'talk', lines: [['vera', 'Plant the beacon and stay close. It needs a minute to lock onto the amber flow.'], ['sam', 'Every hunter on that mountain is going to hear it. Be ready.']] },
+      { t: 'hold', at: [-225, 40], r: 14, time: 60, pool: ['Trex', 'Velociraptor', 'Dilophosaurus'], text: 'Stay in the beacon ring' },
+      { t: 'boss', sp: 'Trex', name: 'Cinderjaw', hp: 6, look: 'lava', at: [-215, 55], text: 'Defeat Cinderjaw' },
+      { t: 'talk', lines: [['vera', 'The beacon has it! The amber flows into the Rift Scar, and from there… under the crater. Something is drinking it.'], ['sam', 'Then we cut the supply. The Scar first.']] },
+    ],
+  },
+  {
+    title: 'The Scar', sub: 'Chapter 5', at: 'rift',
+    blurb: 'Break the crystals that feed the rift, while the rift fights back.',
+    reward: { coins: 2000, amber: 70, pass: 2000 },
+    steps: [
+      { t: 'goto', at: 'rift', r: 60, text: 'Reach the Rift Scar' },
+      { t: 'talk', lines: [['vera', 'See those amber crystals? They are pumping the rift. Shoot them. All of them.']] },
+      { t: 'crystals', n: 5, at: 'rift', spread: 34, hp: 700, pool: ['Velociraptor', 'Compsognathus', 'Troodon'], text: 'Shoot the rift crystals' },
+      { t: 'boss', sp: 'Spinosaurus', name: 'Scarback', hp: 6, look: 'shadow', at: 'rift', text: 'Defeat Scarback' },
+      { t: 'talk', lines: [['vera', 'The flow has stopped. And now the crater is… shaking. Oh no. We did not cut its food. We woke it up.'], ['sam', 'Woke what up?'], ['vera', 'The Titan.']] },
+    ],
+  },
+  {
+    title: 'Titanfall', sub: 'Chapter 6', at: 'crater',
+    blurb: 'The Amber Titan rises from the crater. End this.',
+    reward: { coins: 4000, amber: 250, pass: 3000, char: 'x_titan' },
+    steps: [
+      { t: 'goto', at: 'crater', r: 90, text: 'Go to the Amber Star Crater' },
+      { t: 'talk', lines: [['vera', 'It is the biggest thing I have ever seen. Its hide is too thick for bullets. Aim for the glowing crystals on its body.'], ['vera', 'Each crystal you break leaves it open for a few seconds. And when it slams the ground, jump.']] },
+      { t: 'titan', at: 'crater', text: 'Defeat the Amber Titan' },
+      { t: 'talk', lines: [['sam', 'It is down. It is actually down.'], ['vera', 'The amber is settling. The rifts are quiet for the first time in three years.'], ['sam', 'Come home, hunter. Drinks are on me. For real this time.']] },
+    ],
+  },
+];
