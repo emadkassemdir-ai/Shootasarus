@@ -12,7 +12,7 @@
 // Meta game: coins, characters, skins, gacha banners, levels, difficulties and modes.
 // Everything is earned by playing. There is nothing to buy with real money.
 // ---------------------------------------------------------------------------
-import { RARITIES, RARITY_LIST, GUNS, DINOS } from './data.js?v=6b1ed40a';
+import { RARITIES, RARITY_LIST, GUNS, DINOS } from './data.js?v=6b2015f3';
 
 export const CURRENCIES = {
   coins: { name: 'Coins', icon: 'coins', color: '#ffd24a', how: 'Earned by selling fossils (5 each) and finishing modes.' },
@@ -300,6 +300,10 @@ export const CHALLENGES = [
   { id: 'clear', n: [1, 2, 3], text: (n) => `Clear ${n} game mode${n > 1 ? 's' : ''}` },
   { id: 'big', n: [1, 3, 5], text: (n) => `Take down ${n} T. rex, Spinosaurus or Sarcosuchus` },
   { id: 'tame', n: [1, 2, 3], text: (n) => n > 1 ? `Tame ${n} dinos` : 'Tame a dino' },
+  { id: 'gather', n: [10, 25, 45], text: (n) => `Chop wood or break stone ${n} times` },
+  { id: 'builds', n: [4, 10, 20], text: (n) => `Build ${n} base pieces` },
+  { id: 'nades', n: [3, 8, 15], text: (n) => `Throw ${n} frag grenades` },
+  { id: 'raids', n: [1, 1, 2], text: (n) => n > 1 ? `Beat ${n} raids on your base` : 'Beat a raid on your base' },
   { id: 'hardclear', n: [1, 1, 2], text: (n) => n > 1 ? `Clear ${n} modes on Hard or Impossible` : 'Clear a mode on Hard or Impossible' },
 ];
 export const CH_REWARD = [{ coins: 300, amber: 10 }, { coins: 650, amber: 20 }, { coins: 1100, amber: 35, rift: 30 }];
@@ -439,6 +443,10 @@ export function migrateSave(save) {
   save.petOn = (save.petOn || []).filter((u) => save.pets.some((p) => p.uid === u));
   save.mut = Array.isArray(save.mut) ? save.mut.filter((id) => MUTATORS.some((m) => m.id === id)) : [];
   save.bounties = save.bounties || {};
+  save.res = Object.assign({ wood: 0, stone: 0 }, save.res || {});
+  save.gear = Object.assign({ grenade: 0, trap: 0, medkit: 0, grapple: 0 }, save.gear || {});
+  save.gadget = save.gadget || 'grenade';
+  save.base = Array.isArray(save.base) ? save.base.filter((p) => p && typeof p.x === 'number' && typeof p.z === 'number').slice(0, 60) : [];
   chState(save);
   return save;
 }

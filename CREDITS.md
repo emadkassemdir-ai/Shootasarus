@@ -23,7 +23,10 @@ The four realistic dinosaurs below are licensed under Creative Commons Attributi
 | Ground textures: grass, moss, dirt, rock, volcanic ash (`assets/terrain/grass/moss/dirt/rock/ash.jpg`) | ambientCG (Grass001, Moss002, Ground037, Rock041, Rock035), CC0 1.0 | [enderocean/videogame](https://github.com/enderocean/videogame) `Assets/Textures/terrains` |
 | Sand texture (`assets/terrain/sand.jpg`) | ambientCG Ground054, CC0 1.0 | [Calinou/godot-reprojection-demo](https://github.com/Calinou/godot-reprojection-demo) `ambientcg/` |
 | Campfire stones and logs (`assets/camp/Campfire_Stones.glb`, `Campfire_Logs.glb`) | Kenney, *Nature Kit*, CC0 1.0 | [series-ai/jam-ready-assets](https://github.com/series-ai/jam-ready-assets) `kenney-nature-kit` |
-| Menu and HUD icons (`js/icons.js`) | game-icons.net artists Delapouite, guard13007, John Colburn, Lorc, sbed and Skoll, CC BY 3.0 | [game-icons/icons](https://github.com/game-icons/icons) |
+| Campfire pit, tent, fences, workbench, wood and stone piles, logs (`assets/build/survival/`) | Kenney, *Survival Kit*, CC0 1.0 | [series-ai/jam-ready-assets](https://github.com/series-ai/jam-ready-assets) `kenney-survival-kit` |
+| Auto-turret, ballista and cannon (`assets/build/td/`) | Kenney, *Tower Defense Kit*, CC0 1.0 | [series-ai/jam-ready-assets](https://github.com/series-ai/jam-ready-assets) `kenney-tower-defense-kit` |
+| Frag grenade (`assets/build/blaster/`) | Kenney, *Blaster Kit*, CC0 1.0 | [series-ai/jam-ready-assets](https://github.com/series-ai/jam-ready-assets) `kenney-blaster-kit` |
+| Menu and HUD icons (`js/icons.js`) | game-icons.net artists Carl Olsen, Delapouite, guard13007, John Colburn, Lorc, sbed and Skoll, CC BY 3.0 | [game-icons/icons](https://github.com/game-icons/icons) |
 | Title font Anton (`assets/fonts/Anton-Latin.woff2`) | Vernon Adams, SIL Open Font License 1.1 | [google/fonts](https://github.com/google/fonts) `ofl/anton` |
 | Interface font Inter (`assets/fonts/Inter-Latin.woff2`) | Rasmus Andersson, SIL Open Font License 1.1 | [google/fonts](https://github.com/google/fonts) `ofl/inter` |
 | Tree generator ez-tree (`lib/ez-tree/`): oaks, ashes, pines and bushes are grown from its presets when the game loads | Daniel Greenheck, MIT | [dgreenheck/ez-tree](https://github.com/dgreenheck/ez-tree) |

@@ -131,9 +131,22 @@ and you woke up as one of them, still with a human mind. The valley is about **1
 - **Sound effects**: a different gunshot for each gun type, hit markers, dino roars (bigger dino = deeper roar,
   with distance falloff and left/right panning), footsteps, bites, reloads, pickups and a crackling campfire at camp.
 
+## The Frontier: ride, gather, craft, build
+- **Ride your dinos**: walk up to a dino you tamed and press **F** to climb on. It runs faster than you, takes most
+  of the bites meant for you, and **C** makes it charge through a pack. You keep your gun.
+- **Gather**: logs and rock piles all over the valley give **wood** and **stone** (press **E** next to one).
+- **Workbench** (camp, beside the fire): craft **frag grenades**, **bear traps**, **medkits** and a **grapple hook**
+  that zips you to the ground, trees, walls or a dino. **G** uses a gadget, **V** switches.
+- **Build** (**B**, in Free Roam and the survival modes): palisade walls that snap end to end, spike fences,
+  auto turrets, a ballista, a cannon, healing campfires, a tent you respawn at and your own workbench.
+  Dinos can't walk through walls, so they bite them down. Your Free Roam base is saved.
+- **Raids**: build a real base in Free Roam and predator packs come for it. Beat them for coins, wood and stone.
+- Everything works in multiplayer: the host keeps the base, everyone can build on it.
+
 ## Controls
 WASD move · Shift sprint · Space jump · Mouse aim · Left click shoot · Right click aim/scope ·
-R reload · 1–4 switch gun slot · Q ability · Tab scoreboard · Esc pause · E talk to collector / open armory · J journal · M mute
+R reload · 1–4 switch gun slot · Q ability · C dodge roll · Tab scoreboard · Esc pause · E talk / gather / workbench · J journal · M mute ·
+F ride your dino · G use gadget · V switch gadget · B build (1–8 pick, click place, R rotate, X remove)
 
 ## Files
 - `index.html`, `css/style.css`: page and UI

@@ -5,14 +5,14 @@
  * anyone else copy, rehost or strip the protection from it.
  */
 // The main menu: play, game modes, multiplayer, dinos, gacha, armory, Rift Shop and settings.
-import { RARITIES, RARITY_LIST, GUNS, DINOS, CATEGORIES } from './data.js?v=6b1ed40a';
-import { icon } from './icons.js?v=6b1ed40a';
+import { RARITIES, RARITY_LIST, GUNS, DINOS, CATEGORIES } from './data.js?v=6b2015f3';
+import { icon } from './icons.js?v=6b2015f3';
 import {
   CURRENCIES, DIFFICULTIES, MODES, MUTATORS, mutMult, modeById, ABILITIES, CHARACTERS, charById, charStats, SKINS, SKIN_STYLES, skinById,
   BANNERS, rollOnce, grantItem, itemName, riftPrice, RIFT_EXCHANGE, DAILY, dayKey, xpToNext, levelCost, MAX_LEVEL, MAX_STARS,
   gunLevelMult, MAX_GUN_LEVEL, speciesOf, todaysChallenges, chState, chClaimable, CH_REWARD, CH_BONUS, BOUNTIES, bountyReward,
   PERK_TREES, PERKS, perkRank, perkSpent, perkPoints, canPerk, hunterNext, hunterXp, HUNTER_MAX, PET_MAX_LVL, petNext, petStats, denSize, petSlots,
-} from './meta.js?v=6b1ed40a';
+} from './meta.js?v=6b2015f3';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]);
@@ -80,7 +80,7 @@ export function createMenu(api) {
   function show() {
     root.classList.remove('hidden');
     refresh();
-    if (!save.seenParty) whatsNew(); else daily();
+    if (!save.seenFrontier) whatsNew(); else daily();
   }
   function hide() { root.classList.add('hidden'); $('panel').classList.add('hidden'); screen = null; }
 
@@ -119,23 +119,29 @@ export function createMenu(api) {
   function whatsNew() {
     screen = 'whatsnew';
     const rows = [
-      ['derby', 'Dino Derby', 'Football against a raptor team. Shoot the ball or run into it, and shoot raptors to knock them over.'],
-      ['heist', 'Egg Heist', 'Steal eggs from six guarded nests and carry them home. The mothers follow you all the way.'],
-      ['stalker', 'The Stalker', 'Night and fog, eight shards, and something in the dark that bullets cannot kill.'],
-      ['lavarise', 'Lava Rising', 'The whole valley floods with lava. Get high and stay high.'],
-      ['koth', 'King of the Hill', 'Players against players. Hold the ring alone to score, and it keeps moving.'],
-      ['mutators', 'Mutators', 'Switch on twists for any mode: Low Gravity, Giant or Tiny Dinos, Explosive Rounds, Vampire, Hardcore, Turbo and Pea Soup. Harder twists pay more.'],
+      ['saddle', 'Ride your dinos', 'Walk up to a dino you tamed and press F (or the saddle button) to ride it. It runs faster than you, takes most of the bites, and C makes it charge through a pack. You can still shoot from its back.'],
+      ['axe', 'Wood and stone', 'Logs and rock piles are all over the valley. Press E next to one to chop or break it.'],
+      ['craft', 'Workbench and gadgets', 'Craft at the workbench by the campfire: frag grenades, bear traps, medkits and a grapple hook that zips you to trees, cliffs and dinos. G uses a gadget, V switches between them.'],
+      ['build', 'Build a base', 'Press B (or the hammer) in Free Roam or the survival modes: palisade walls, spike fences, auto turrets, a ballista, a cannon, campfires that heal, a tent to respawn at and a workbench of your own. Your Free Roam base is saved.'],
+      ['wall', 'Raids', 'Build a real base in Free Roam and packs of predators will come for it. Hold the walls to win coins, wood and stone.'],
+      ['users', 'With friends', 'Riding, gadgets and building all work in multiplayer. Everyone builds the same base.'],
     ];
-    panel(`<h2>${icon('gift')}The Party Update</h2><p class="muted">Five new game modes and a box of Mutators. All of them work with friends.</p>
+    panel(`<h2>${icon('frontier')}The Frontier Update</h2><p class="muted">Ride your dinos, gather, craft and build. The valley is yours to hold now.</p>
       <div class="wnList">${rows.map(([ic, t, d]) => `<div class="wn">${icon(ic)}<div><b>${t}</b><p>${d}</p></div></div>`).join('')}</div>
-      <p>To welcome you: ${cur('amber', 60)}${save.seenWild ? '' : ' and a free perk point'}.</p>
-      <div class="btnRow"><button class="btn big" id="wnGo">Let's go</button><button class="btn alt big" id="wnPerks">See the new modes</button></div>`);
+      <p>Starter kit: ${icon('wood')} 30 wood, ${icon('stone')} 30 stone, 3 grenades, 2 medkits, 3 grapples and a bear trap${save.seenParty ? '' : `, plus ${cur('amber', 60)}`}.</p>
+      <div class="btnRow"><button class="btn big" id="wnGo">Let's go</button><button class="btn alt big" id="wnPerks">Play Free Roam</button></div>`);
     const done = (next) => {
-      if (!save.seenParty) { save.seenParty = 1; save.seenWild = 1; save.amber += 60; save.hunter.lvl = Math.max(save.hunter.lvl, 1); writeSave(); sfx.buy(); }
+      if (!save.seenFrontier) {
+        save.seenFrontier = 1;
+        save.res.wood += 30; save.res.stone += 30;
+        for (const [k, n] of [['grenade', 3], ['medkit', 2], ['grapple', 3], ['trap', 1]]) save.gear[k] = (save.gear[k] || 0) + n;
+        if (!save.seenParty) { save.seenParty = 1; save.seenWild = 1; save.amber += 60; save.hunter.lvl = Math.max(save.hunter.lvl, 1); }
+        writeSave(); sfx.buy();
+      }
       refresh(); next();
     };
     $('wnGo').onclick = () => done(() => { api.closePanel(); });
-    $('wnPerks').onclick = () => done(() => { if (!MODES.some((m) => m.id === save.mode && m.party)) { save.mode = 'derby'; writeSave(); } openModes(); });
+    $('wnPerks').onclick = () => done(() => { api.closePanel(); save.mode = 'roam'; writeSave(); if (!net.online) api.startGame('roam', save.diff, { mut: save.mut }); });
   }
 
   // ---------------------------------------------------------------- hunter perks
