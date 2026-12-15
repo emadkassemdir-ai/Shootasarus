@@ -52,10 +52,10 @@ const PAGE_SEAL = '06c44dbf7287bce9518484ce506196df';
 const CODE = {
   'css/style.css': '37ef4b80f45629b90b228deaa7b8c8f1',
   'js/data.js': '5929740f9416cf699915b9275b831e76',
-  'js/icons.js': '482f7af08cd2debcfd5bf3fcf8638e66',
-  'js/main.js': 'e97df0575db91bc4beb26b705a0cf7cf',
-  'js/menu.js': 'dcfd6d68a7f5ecbe6e3991dee88c6c9f',
-  'js/meta.js': 'e47eaa8a2d2cbce2e44eca11cd682246',
+  'js/icons.js': 'bb1a0c4a06de05375e3aaaf15c2f6612',
+  'js/main.js': '781aaf3fcbd916fa7cb18f58848e6545',
+  'js/menu.js': 'ac4102387c9e42aa6c83aa734758a9f6',
+  'js/meta.js': '7d0fa87a6e31de914de5d3c0d8a9fa79',
   'js/net.js': 'fcec4012d7549953858937dfe978786a',
   'js/skins.js': 'c0034f4e1650cff2ba884b2dec96c3a2',
 };

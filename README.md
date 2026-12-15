@@ -78,7 +78,7 @@ Every 10th pull is guaranteed a good rarity (Epic or better on the Dino Egg and 
 
 ## Dinos, characters and skins
 - **8 rarities**: Common, Uncommon, Rare, Epic, Mythic, Legendary, Exotic and Primeval.
-- **32 characters**: the 16 species below, 12 legends and 4 exclusives you can't pull from eggs (3 from the Amber Pass, the Amber Titan from the story). Legends include *Ember Rex*, *Frostbite Raptor* and *Abyss Spino*, each with its own ability (Q):
+- **35 characters**: the 16 species below, 12 legends and 7 exclusives you can't pull from eggs (3 from the Amber Pass, the Amber Titan from the story, and 3 that are found somewhere stranger). Legends include *Ember Rex*, *Frostbite Raptor* and *Abyss Spino*, each with its own ability (Q):
   Rift Dash, Horn Charge, Terror Roar, Quake Stomp, Bone Shield, Venom Spit, Herd Call, Camouflage,
   Fossil Sense, Take Flight, Amber Meteor or Frenzy.
 - **Leveling**: dinos earn XP in every match; you can also train them with coins. Up to level 50. Each level adds HP, damage and speed; each star adds 8%.

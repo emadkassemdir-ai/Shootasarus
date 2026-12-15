@@ -5,15 +5,15 @@
  * anyone else copy, rehost or strip the protection from it.
  */
 // The main menu: play, game modes, multiplayer, dinos, gacha, armory, Rift Shop and settings.
-import { RARITIES, RARITY_LIST, GUNS, DINOS, CATEGORIES, SAGA } from './data.js?v=6b205feb';
-import { icon } from './icons.js?v=6b205feb';
+import { RARITIES, RARITY_LIST, GUNS, DINOS, CATEGORIES, SAGA } from './data.js?v=6b21692d';
+import { icon } from './icons.js?v=6b21692d';
 import {
   CURRENCIES, DIFFICULTIES, MODES, MUTATORS, mutMult, modeById, ABILITIES, CHARACTERS, charById, charStats, SKINS, SKIN_STYLES, skinById,
   BANNERS, rollOnce, grantItem, itemName, riftPrice, RIFT_EXCHANGE, DAILY, dayKey, xpToNext, levelCost, MAX_LEVEL, MAX_STARS,
   gunLevelMult, MAX_GUN_LEVEL, speciesOf, todaysChallenges, chState, chClaimable, CH_REWARD, CH_BONUS, BOUNTIES, bountyReward,
   PERK_TREES, PERKS, perkRank, perkSpent, perkPoints, canPerk, hunterNext, hunterXp, HUNTER_MAX, PET_MAX_LVL, petNext, petStats, denSize, petSlots,
   PASS, PASS_REWARDS, passTier, passXp, passClaimable, claimPass, passRewardText, passRewardIcon,
-} from './meta.js?v=6b205feb';
+} from './meta.js?v=6b21692d';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]);
@@ -85,7 +85,7 @@ export function createMenu(api) {
   function show() {
     root.classList.remove('hidden');
     refresh();
-    if (!save.seenSaga) whatsNew(); else daily();
+    if (!save.seenRift2) whatsNew(); else daily();
   }
   function hide() { root.classList.add('hidden'); $('panel').classList.add('hidden'); screen = null; }
 
@@ -125,18 +125,24 @@ export function createMenu(api) {
   function whatsNew() {
     screen = 'whatsnew';
     const rows = [
-      ['saga', 'The Amber Saga: a story campaign', 'Six chapters with Sam Marrow and a new voice on the radio, from your first hunt to the crater. Quests, waypoints, boss fights, alone or with friends. Open Story on the main menu.'],
-      ['titan', 'The Amber Titan', 'A giant made of amber. Bullets bounce off its hide, so shoot the glowing crystals on its body. Jump over its shockwaves and dodge the amber meteors. It rises in Free Roam as a world event, and you can fight it any time in the new Titan Hunt mode.'],
-      ['pass', 'The Amber Pass (free)', '50 tiers filled by everything you play. Coins, amber, rift coins, guns, skins and three dinos you can only get here: Cinder Raptor, Scarback Spino and Eclipse Rex. Free, like everything else.'],
-      ['worldboss', 'Boss health bars', 'Bosses, bounties and the Titan now show a health bar at the top of the screen.'],
-      ['dinos', 'Story reward: the Amber Titan', 'Finish the last chapter and the Titan joins your collection as a playable dino.'],
-      ['frontier', 'Still here: the Frontier', 'Ride your dinos (F), gather (E), craft at the workbench, throw gadgets (G) and build a base (B).'],
+      ['echo', 'The Last Second grows', 'Three new floating islands on the other side of the Rift Scar, joined by new bridges: Builders\' Hollow, where the Troodons live, the burning Shard Fall, and the Echo Spire.'],
+      ['echo', 'New boss: The Echo', 'A Spinosaurus made of every second it ever lived. While its three hourglass anchors stand it just rewinds, so break them first. It skips through time and calls up echo raptors. Beat it and it joins your collection.'],
+      ['anomaly', 'Anomalies', 'Every couple of minutes the last second hiccups: Time Stop (everything freezes but you), Amber Rain and Echo Hunt. Each one pays rift coins.'],
+      ['archive', 'The Archivist', 'An old Troodon trader in Builders\' Hollow. Stasis grenades, jars of amber, and two dinos you can only get from him: the Builder Troodon and the Chrono Raptor.'],
+      ['hourglass', 'Stasis Grenades', 'Builder hourglasses: every dino near the blast freezes for 5 seconds. Gadgets now work in the Last Second too (the grapple finds nothing to bite there).'],
+      ['journal', 'Ines, part two', 'Four new journal pages. Find out where Ines went after the Warden.'],
+      ['saga', 'Still here: The Amber Saga', 'The story campaign, the Amber Titan and the free Amber Pass.'],
     ];
-    panel(`<h2>${icon('saga')}The Amber Saga Update</h2><p class="muted">The biggest update yet: a story, a giant, and a free season pass.</p>
+    panel(`<h2>${icon('echo')}The Rift Update</h2><p class="muted">The other side of the Rift Scar is a lot bigger than it looked.</p>
       <div class="wnList">${rows.map(([ic, t, d]) => `<div class="wn">${icon(ic)}<div><b>${t}</b><p>${d}</p></div></div>`).join('')}</div>
-      <p>Welcome gift: ${cur('amber', 100)} and a head start on the Amber Pass (tier 2)${save.seenFrontier ? '' : `, plus the Frontier starter kit (${icon('wood')} 30 wood, ${icon('stone')} 30 stone and gadgets)`}.</p>
-      <div class="btnRow"><button class="btn big" id="wnPerks">Start the story</button><button class="btn alt big" id="wnGo">Later</button></div>`);
+      <p>Welcome gift: ${cur('rift', 150)} and 2 stasis grenades${save.seenSaga ? '' : `, plus ${cur('amber', 100)} and a head start on the Amber Pass (tier 2)`}.</p>
+      <div class="btnRow"><button class="btn big" id="wnGo">Let's go</button><button class="btn alt big" id="wnPerks">Open the story</button></div>`);
     const done = (next) => {
+      if (!save.seenRift2) {
+        save.seenRift2 = 1;
+        save.rift = (save.rift || 0) + 150; save.gear.stasis = Math.min(8, (save.gear.stasis || 0) + 2);
+        writeSave(); sfx.buy();
+      }
       if (!save.seenSaga) {
         save.seenSaga = 1;
         save.amber += 100; passXp(save, PASS.per * 2);

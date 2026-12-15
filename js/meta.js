@@ -12,7 +12,7 @@
 // Meta game: coins, characters, skins, gacha banners, levels, difficulties and modes.
 // Everything is earned by playing. There is nothing to buy with real money.
 // ---------------------------------------------------------------------------
-import { RARITIES, RARITY_LIST, GUNS, DINOS } from './data.js?v=6b205feb';
+import { RARITIES, RARITY_LIST, GUNS, DINOS } from './data.js?v=6b21692d';
 
 export const CURRENCIES = {
   coins: { name: 'Coins', icon: 'coins', color: '#ffd24a', how: 'Earned by selling fossils (5 each) and finishing modes.' },
@@ -155,6 +155,9 @@ export const CHARACTERS = [
   X('x_scar', 'Scarback Spino', 'Spinosaurus', 'Exotic', 'roar', 1.55, 1.3, 1.05, 'Guarded the Rift Scar for three years. Then it met you.', 'shadow', 'Amber Pass tier 30'),
   X('x_eclipse', 'Eclipse Rex', 'Trex', 'Primeval', 'meteor', 1.75, 1.45, 1.1, 'Seen once, during the eclipse. Some say it ate the sun.', 'galaxy', 'Amber Pass tier 50'),
   X('x_titan', 'Amber Titan', 'Brachiosaurus', 'Primeval', 'stomp', 2.1, 1.35, 0.95, 'The giant that slept under the crater. Now it walks with you.', 'amber', 'Finish The Amber Saga'),
+  X('x_builder', 'Builder Troodon', 'Troodon', 'Legendary', 'magnet', 1.0, 1.15, 1.25, 'One of the careful ones from the Last Second. It tilts its head at every fossil it finds.', 'ghost', 'Trade with the Archivist in the Last Second'),
+  X('x_chrono', 'Chrono Raptor', 'Velociraptor', 'Exotic', 'dash', 1.1, 1.25, 1.3, 'It hunts a second ahead of you. Then it waits there.', 'crystal', 'Trade with the Archivist in the Last Second'),
+  X('x_echo', 'The Echo', 'Spinosaurus', 'Primeval', 'roar', 1.9, 1.5, 1.1, 'Every second it ever lived, all at once. Now one of them is yours.', 'galaxy', 'Defeat The Echo in the Last Second'),
 ];
 export const charById = (id) => CHARACTERS.find((c) => c.id === id) || CHARACTERS[10];
 // Everyone starts with the six dinos that were free before the gacha arrived.
@@ -454,7 +457,7 @@ export function migrateSave(save) {
   save.mut = Array.isArray(save.mut) ? save.mut.filter((id) => MUTATORS.some((m) => m.id === id)) : [];
   save.bounties = save.bounties || {};
   save.res = Object.assign({ wood: 0, stone: 0 }, save.res || {});
-  save.gear = Object.assign({ grenade: 0, trap: 0, medkit: 0, grapple: 0 }, save.gear || {});
+  save.gear = Object.assign({ grenade: 0, trap: 0, medkit: 0, grapple: 0, stasis: 0 }, save.gear || {});
   save.gadget = save.gadget || 'grenade';
   save.base = Array.isArray(save.base) ? save.base.filter((p) => p && typeof p.x === 'number' && typeof p.z === 'number').slice(0, 60) : [];
   save.pass = Object.assign({ xp: 0, claimed: [], season: PASS.season }, save.pass || {});
