@@ -13,12 +13,32 @@ sell them for **coins**, pull new dinos, guns and skins from the gachas, level y
 play a **6-chapter story campaign** and **17 game modes** alone or with friends online. **Free to play**: everything is earned in the game,
 nothing costs real money.
 
-**Play:** serve the folder with any static web server (for example GitHub Pages) and open `index.html`.
+**Play it now (free):** https://emadkassemdir-ai.github.io/footballFC/ (current version: **1.0**, the full release)
+
+**Run your own copy for testing:** serve the folder with any static web server (for example GitHub Pages) and open `index.html`.
 It won't run straight from `file://` because the browser blocks module/model loading there.
 
 ## Main menu
 **▶ PLAY** starts your selected mode. The menu also has: **Story**, **Modes**, **Amber Pass**, **Multiplayer**, **Dinos** (your collection),
-**Gacha**, **Armory**, **Rift Shop**, **Journal** and **Settings**, plus a **daily reward** (7-day streak).
+**Gacha**, **Armory**, **Rift Shop**, **Journal**, **Trophies** and **Settings**, plus a **daily reward** (7-day streak).
+The version and patch notes are at the bottom of the menu.
+
+## 1.0: the full release
+- **Settings, rebuilt:** five tabs. *Audio* (master, effects and music volume), *Video* (graphics quality,
+  field of view, FPS counter), *Controls* (mouse and controller sensitivity, invert Y, rebind every key),
+  *Accessibility* (camera shake off, Calm Mode with no flashes, hide damage numbers) and *Profile & Data*
+  (name, export and import your save, restart Field Training, install the app, erase progress).
+- **Controller support:** any standard gamepad. Left stick moves, right stick looks, RT shoots, LT aims,
+  A jump, B dodge, X reload, Y use, LB ability, RB gadget, L3 sprint, R3 ride, d-pad left/right switches
+  guns, d-pad up/down gadgets and building, Start pauses. The menus work with it too (A picks, B goes back).
+- **Soundtrack:** music made on the fly that follows the game: menu, exploring, night and combat.
+- **Achievements and Trophies:** 37 achievements (some secret, shown as ??? until you find them), each with
+  a coin and amber reward, plus lifetime stats.
+- **Field Training:** a short checklist for new hunters in Free Roam, with a reward at the end.
+- **Install it:** on https://emadkassemdir-ai.github.io/footballFC/ your browser can install Shootasaurus as an app
+  (Settings → Profile & Data, or the browser's own install button). After the first load it also starts offline
+  (multiplayer still needs internet).
+- Loading screen tips, a pause menu with Resume, Settings and Quit, and a v1.0 patch notes screen.
 
 ## 17 game modes
 | Mode | Goal |
@@ -162,6 +182,8 @@ and you woke up as one of them, still with a human mind. The valley is about **1
 WASD move · Shift sprint · Space jump · Mouse aim · Left click shoot · Right click aim/scope ·
 R reload · 1–4 switch gun slot · Q ability · C dodge roll · Tab scoreboard · Esc pause · E talk / gather / workbench · J journal · M mute ·
 F ride your dino · G use gadget · V switch gadget · B build (1–8 pick, click place, R rotate, X remove) · Enter / tap skip dialogue
+
+These are the defaults: every key can be changed in Settings → Controls. Controllers are supported (see 1.0 above).
 
 ## Files
 - `index.html`, `css/style.css`: page and UI

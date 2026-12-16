@@ -5,15 +5,16 @@
  * anyone else copy, rehost or strip the protection from it.
  */
 // The main menu: play, game modes, multiplayer, dinos, gacha, armory, Rift Shop and settings.
-import { RARITIES, RARITY_LIST, GUNS, DINOS, CATEGORIES, SAGA } from './data.js?v=6b21692d';
-import { icon } from './icons.js?v=6b21692d';
+import { RARITIES, RARITY_LIST, GUNS, DINOS, CATEGORIES, SAGA } from './data.js?v=6b228056';
+import { icon } from './icons.js?v=6b228056';
 import {
   CURRENCIES, DIFFICULTIES, MODES, MUTATORS, mutMult, modeById, ABILITIES, CHARACTERS, charById, charStats, SKINS, SKIN_STYLES, skinById,
   BANNERS, rollOnce, grantItem, itemName, riftPrice, RIFT_EXCHANGE, DAILY, dayKey, xpToNext, levelCost, MAX_LEVEL, MAX_STARS,
   gunLevelMult, MAX_GUN_LEVEL, speciesOf, todaysChallenges, chState, chClaimable, CH_REWARD, CH_BONUS, BOUNTIES, bountyReward,
   PERK_TREES, PERKS, perkRank, perkSpent, perkPoints, canPerk, hunterNext, hunterXp, HUNTER_MAX, PET_MAX_LVL, petNext, petStats, denSize, petSlots,
   PASS, PASS_REWARDS, passTier, passXp, passClaimable, claimPass, passRewardText, passRewardIcon,
-} from './meta.js?v=6b21692d';
+  ACHIEVEMENTS, achProgress,
+} from './meta.js?v=6b228056';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]);
@@ -21,6 +22,7 @@ const rc = (r) => RARITIES[r].color;
 // An amount of a currency with its icon: cur('coins', 300)
 const cur = (k, n) => `<span class="cur ${k}">${icon(k)}<b>${typeof n === 'number' ? Math.floor(n).toLocaleString() : n}</b></span>`;
 const KIND_ICON = { char: 'dinos', gun: 'armory', skin: 'palette' };
+export const VERSION = 'v1.0';
 const stars = (n) => '★'.repeat(n) + '<span class="dim">' + '★'.repeat(MAX_STARS - n) + '</span>';
 
 export function createMenu(api) {
@@ -50,11 +52,13 @@ export function createMenu(api) {
       <button data-go="armory">${icon('armory')}Armory</button>
       <button data-go="shop">${icon('shop')}Rift Shop</button>
       <button data-go="journal">${icon('journal')}Journal</button>
+      <button data-go="trophies">${icon('laurels')}Trophies<small id="trBadge"></small></button>
       <button data-go="settings">${icon('settings')}Settings</button>
     </div>
     <div id="mChar"></div>
-    <div class="mHelp">${[['WASD', 'Move'], ['Shift', 'Sprint'], ['C', 'Dodge'], ['Space', 'Jump'], ['Click', 'Shoot'], ['Right click', 'Aim'], ['Q', 'Ability'], ['R', 'Reload'], ['1-4', 'Guns'], ['E', 'Use'], ['Esc', 'Pause']].map(([k, t]) => `<span><kbd>${k}</kbd>${t}</span>`).join('')}</div>
-    <p class="mFree">Free to play. No real money, ever.</p>`;
+    <div class="mHelp" id="mHelp"></div>
+    <p class="mFree">Free to play. No real money, ever. <button class="linkBtn" id="mVer">${VERSION} &middot; Patch notes</button></p>`;
+  root.querySelector('#mVer').onclick = () => { api.ac(); sfx.click(); openAbout(); };
   root.querySelector('#mPlay').onclick = () => { api.ac(); sfx.click(); play(); };
   root.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => { api.ac(); sfx.click(); go(b.dataset.go); }));
 
@@ -73,24 +77,32 @@ export function createMenu(api) {
     const m = modeById(save.mode), d = DIFFICULTIES[save.diff];
     $('mPlaySub').innerHTML = `${icon(m.id)}${m.id === 'saga' ? `Story: ${SAGA[save.saga.pick | 0].title}` : m.name} <span>/ ${d.name}</span>`;
   }
-  function refresh() { wallet(); charCard(); badge(); }
+  function helpRow() {
+    const k = (c) => esc(api.keyName(api.bindOf(c)));
+    const rows = api.padActive()
+      ? [['L stick', 'Move'], ['R stick', 'Look'], ['RT', 'Shoot'], ['LT', 'Aim'], ['A', 'Jump'], ['B', 'Dodge'], ['X', 'Reload'], ['Y', 'Use'], ['LB', 'Ability'], ['RB', 'Gadget'], ['L3', 'Sprint'], ['Start', 'Pause']]
+      : [[['KeyW', 'KeyA', 'KeyS', 'KeyD'].map(k).join(''), 'Move'], [k('ShiftLeft'), 'Sprint'], [k('KeyC'), 'Dodge'], [k('Space'), 'Jump'], ['Click', 'Shoot'], ['Right click', 'Aim'], [k('KeyQ'), 'Ability'], [k('KeyR'), 'Reload'], ['1-4', 'Guns'], [k('KeyE'), 'Use'], ['Esc', 'Pause']];
+    const el = $('mHelp'); if (el) el.innerHTML = rows.map(([a, t]) => `<span><kbd>${a}</kbd>${t}</span>`).join('');
+  }
+  function refresh() { wallet(); charCard(); badge(); helpRow(); }
   function badge() {
     const b = $('chBadge'); if (b) b.innerHTML = chClaimable(save) ? '<i class="chDot">Claim</i>' : '';
     const h = $('huBadge'); if (h) h.innerHTML = perkPoints(save) > 0 ? `<i class="chDot">+${perkPoints(save)}</i>` : `Lv ${save.hunter.lvl}`;
     const d = $('denCount'); if (d) d.textContent = `${save.pets.length}/${denSize(save)}`;
     const pa = $('paBadge'); if (pa) pa.innerHTML = passClaimable(save) ? `<i class="chDot">${passClaimable(save)}</i>` : `Tier ${passTier(save)}`;
+    const tb = $('trBadge'); if (tb) tb.textContent = `${ACHIEVEMENTS.filter((a) => save.ach[a.id]).length} / ${ACHIEVEMENTS.length}`;
     const sb = $('stBadge'); if (sb) { const n = SAGA.filter((_, i) => save.saga.done[i]).length; sb.textContent = n >= SAGA.length ? 'Complete' : `${n} / ${SAGA.length}`; }
   }
 
   function show() {
     root.classList.remove('hidden');
     refresh();
-    if (!save.seenRift2) whatsNew(); else daily();
+    if (!save.seen10) whatsNew(); else daily();
   }
   function hide() { root.classList.add('hidden'); $('panel').classList.add('hidden'); screen = null; }
 
   function go(where) {
-    ({ story: openStory, pass: openPass, hunter: openHunter, den: openDen, challenges: openChallenges, modes: openModes, mp: openMP, dinos: openDinos, gacha: openGacha, armory: () => openArmory(false), shop: openShop, journal: api.openJournal, settings: openSettings })[where]();
+    ({ story: openStory, pass: openPass, hunter: openHunter, den: openDen, challenges: openChallenges, modes: openModes, mp: openMP, dinos: openDinos, gacha: openGacha, armory: () => openArmory(false), shop: openShop, journal: api.openJournal, settings: openSettings, trophies: openTrophies, about: openAbout })[where]();
   }
   function panel(html, cls = 'menuPanel') { api.openPanel(html, cls); }
   function play() {
@@ -125,19 +137,20 @@ export function createMenu(api) {
   function whatsNew() {
     screen = 'whatsnew';
     const rows = [
-      ['echo', 'The Last Second grows', 'Three new floating islands on the other side of the Rift Scar, joined by new bridges: Builders\' Hollow, where the Troodons live, the burning Shard Fall, and the Echo Spire.'],
-      ['echo', 'New boss: The Echo', 'A Spinosaurus made of every second it ever lived. While its three hourglass anchors stand it just rewinds, so break them first. It skips through time and calls up echo raptors. Beat it and it joins your collection.'],
-      ['anomaly', 'Anomalies', 'Every couple of minutes the last second hiccups: Time Stop (everything freezes but you), Amber Rain and Echo Hunt. Each one pays rift coins.'],
-      ['archive', 'The Archivist', 'An old Troodon trader in Builders\' Hollow. Stasis grenades, jars of amber, and two dinos you can only get from him: the Builder Troodon and the Chrono Raptor.'],
-      ['hourglass', 'Stasis Grenades', 'Builder hourglasses: every dino near the blast freezes for 5 seconds. Gadgets now work in the Last Second too (the grapple finds nothing to bite there).'],
-      ['journal', 'Ines, part two', 'Four new journal pages. Find out where Ines went after the Warden.'],
-      ['saga', 'Still here: The Amber Saga', 'The story campaign, the Amber Titan and the free Amber Pass.'],
+      ['settings', 'Settings, rebuilt', 'Separate volume for effects and music, field of view, an FPS counter, invert Y, and every key can be rebound.'],
+      ['gamepad', 'Controller support', 'Plug in a controller and play. It works in the menus too: d-pad or stick to move, A to pick, B to go back.'],
+      ['music', 'A soundtrack', 'Music that follows what is happening: easy at camp, darker at night, heavier when a fight starts.'],
+      ['laurels', 'Achievements and Trophies', `${ACHIEVEMENTS.length} achievements, a few of them secret. Each one pays coins and amber. The new Trophies screen also keeps your lifetime stats.`],
+      ['access', 'Accessibility', 'Turn off camera shake, switch on Calm Mode (no flashes) or hide damage numbers.'],
+      ['info', 'Field Training', 'New hunters get a short checklist that teaches the basics, with a reward at the end.'],
+      ['screen', 'Install it', 'Add Shootasaurus to your home screen or desktop. Once it has loaded it also starts without internet.'],
     ];
-    panel(`<h2>${icon('echo')}The Rift Update</h2><p class="muted">The other side of the Rift Scar is a lot bigger than it looked.</p>
+    panel(`<h2>${icon('laurels')}Shootasaurus 1.0</h2><p class="muted">Out of the prototype stage. This is the full release.</p>
       <div class="wnList">${rows.map(([ic, t, d]) => `<div class="wn">${icon(ic)}<div><b>${t}</b><p>${d}</p></div></div>`).join('')}</div>
-      <p>Welcome gift: ${cur('rift', 150)} and 2 stasis grenades${save.seenSaga ? '' : `, plus ${cur('amber', 100)} and a head start on the Amber Pass (tier 2)`}.</p>
-      <div class="btnRow"><button class="btn big" id="wnGo">Let's go</button><button class="btn alt big" id="wnPerks">Open the story</button></div>`);
+      <p>Launch gift: ${cur('coins', 500)} and ${cur('amber', 50)}.</p>
+      <div class="btnRow"><button class="btn big" id="wnGo">Let's go</button><button class="btn alt big" id="wnPerks">Open settings</button></div>`);
     const done = (next) => {
+      if (!save.seen10) { save.seen10 = 1; save.coins += 500; save.amber += 50; writeSave(); sfx.buy(); }
       if (!save.seenRift2) {
         save.seenRift2 = 1;
         save.rift = (save.rift || 0) + 150; save.gear.stasis = Math.min(8, (save.gear.stasis || 0) + 2);
@@ -157,7 +170,7 @@ export function createMenu(api) {
       refresh(); next();
     };
     $('wnGo').onclick = () => done(() => { api.closePanel(); });
-    $('wnPerks').onclick = () => done(() => { openStory(); });
+    $('wnPerks').onclick = () => done(() => { openSettings(); });
   }
 
   // ---------------------------------------------------------------- the story
@@ -611,23 +624,127 @@ export function createMenu(api) {
     return `<div class="deep">${fillers}<div class="deepKey"><div class="deepGlyph">${icon('rift')}</div><button class="btn big" id="sKey" ${claimed ? 'disabled' : ''}>${claimed ? 'Rift Key claimed' : 'Claim Rift Key'}</button></div></div>`;
   }
 
-  // ---------------------------------------------------------------- settings
-  function openSettings() {
+  // ---------------------------------------------------------------- settings (1.0)
+  let setTab = 'audio', resetArm = false, rebinding = null;
+  const SET_TABS = [['audio', 'music', 'Audio'], ['video', 'screen', 'Video'], ['controls', 'keyboard', 'Controls'], ['access', 'access', 'Accessibility'], ['data', 'save', 'Profile & Data']];
+  const pct = (v) => `${Math.round(v * 100)}%`;
+  const slider = (id, label, v, min, max, step, show) => `<label class="field setRow"><span>${label}</span><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${v}"><b id="${id}V">${show(+v)}</b></label>`;
+  const toggle = (id, label, on, hint = '') => `<div class="field setRow"><span>${label}${hint ? `<small>${hint}</small>` : ''}</span><button class="chip tog ${on ? 'on' : ''}" id="${id}" role="switch" aria-checked="${on}">${on ? 'On' : 'Off'}</button></div>`;
+  function openSettings(tab) {
+    if (typeof tab === 'string') setTab = tab;
     screen = 'settings';
     const s = save.settings;
+    let body = '';
+    if (setTab === 'audio') {
+      body = slider('sVol', 'Master volume', s.vol, 0, 1, 0.05, pct)
+        + slider('sSfx', 'Effects', s.sfx, 0, 1, 0.05, pct)
+        + slider('sMus', 'Music', s.music, 0, 1, 0.05, pct)
+        + toggle('sMute', 'Mute everything', api.isMuted(), 'M in game');
+    } else if (setTab === 'video') {
+      body = `<div class="field setRow"><span>Graphics</span><div class="chipRow">${['auto', 'high', 'low'].map((q) => `<button class="chip ${s.quality === q ? 'on' : ''}" data-q="${q}">${q === 'auto' ? 'Auto' : q === 'high' ? 'High' : 'Low'}</button>`).join('')}</div></div>
+        <p class="tiny">Auto lowers the detail by itself if the game starts to stutter.</p>`
+        + slider('sFov', 'Field of view', s.fov, 60, 100, 1, (v) => `${v}°`)
+        + toggle('sFps', 'FPS counter', s.fps);
+    } else if (setTab === 'controls') {
+      const pad = api.padActive();
+      body = slider('sSens', 'Mouse sensitivity', s.sens, 0.3, 2.5, 0.1, (v) => v.toFixed(1))
+        + toggle('sInv', 'Invert Y', s.invertY)
+        + slider('sPad', 'Controller sensitivity', s.padSens, 0.3, 2.5, 0.1, (v) => v.toFixed(1))
+        + `<p class="padNote">${icon('gamepad')}${pad ? `Controller connected: ${esc(api.padName() || 'gamepad')}` : 'No controller found. Plug one in and press any button.'}</p>
+        <h3>Keys</h3><p class="tiny">Click a key, then press the new one. Esc cancels. Keys already in use swap places.</p>
+        <div class="binds">${api.BIND_ACTIONS.map(([def, label]) => `<div class="bindRow"><span>${label}</span><button class="chip bindKey ${rebinding === def ? 'on wait' : ''}" data-bind="${def}">${rebinding === def ? 'Press a key…' : esc(api.keyName(api.bindOf(def)))}</button></div>`).join('')}</div>
+        <div class="btnRow"><button class="btn alt small" id="sBindReset">Reset keys</button></div>`;
+    } else if (setTab === 'access') {
+      body = toggle('sShake', 'Camera shake', s.shake, 'Hits, explosions and big stomps')
+        + toggle('sCalm', 'Calm mode', s.calm, 'No screen flashes, softer effects, no shake')
+        + toggle('sDmg', 'Damage numbers', s.dmgNums);
+    } else {
+      body = `<label class="field setRow"><span>Name</span><input id="sName" maxlength="16" value="${esc(s.name || '')}" placeholder="Player"></label>
+        <h3>Progress</h3>
+        <div class="statRow"><span>${icon('dinos')}${Object.keys(save.chars).length} / ${CHARACTERS.length}</span><span>${icon('armory')}${save.owned.length} / ${GUNS.length}</span><span>${icon('palette')}${save.skins.length} / ${SKINS.length}</span><span>${icon('laurels')}${ACHIEVEMENTS.filter((a) => save.ach[a.id]).length} / ${ACHIEVEMENTS.length}</span></div>
+        <p class="tiny">Your progress is saved in this browser. Export it to keep a copy or move it to another device.</p>
+        <div class="btnRow"><button class="btn alt small" id="sExport">${icon('save')}Export save</button><button class="btn alt small" id="sImport">Import save</button><input type="file" id="sImportFile" accept=".json,application/json" hidden></div>
+        <div class="btnRow"><button class="btn alt small" id="sTut">${icon('info')}Restart Field Training</button>${api.canInstall() ? `<button class="btn small" id="sInstall">${icon('screen')}Install the app</button>` : ''}<button class="btn alt small" id="sAbout">Patch notes & credits</button></div>
+        <h3>Danger zone</h3>
+        <div class="btnRow"><button class="btn small danger" id="sReset">${resetArm ? 'Click again to erase everything' : 'Erase all progress'}</button></div>`;
+    }
     panel(`<h2>${icon('settings')}Settings</h2>
-      <label class="field">Name <input id="sName" maxlength="16" value="${esc(s.name || '')}" placeholder="Player"></label>
-      <label class="field">Sensitivity <input id="sSens" type="range" min="0.3" max="2.5" step="0.1" value="${s.sens}"> <b id="sSensV">${(+s.sens).toFixed(1)}</b></label>
-      <div class="field">Graphics <div class="chipRow">${['auto', 'high', 'low'].map((q) => `<button class="chip ${s.quality === q ? 'on' : ''}" data-q="${q}">${q === 'auto' ? 'Auto' : q === 'high' ? 'High' : 'Low'}</button>`).join('')}</div></div>
-      <div class="field">Sound <button class="chip ${api.isMuted() ? '' : 'on'}" id="sMute">${icon(api.isMuted() ? 'soundOff' : 'soundOn')}${api.isMuted() ? 'Off' : 'On'}</button></div>
-      <h3>Progress</h3>
-      <div class="statRow"><span>${icon('dinos')}${Object.keys(save.chars).length} / ${CHARACTERS.length}</span><span>${icon('armory')}${save.owned.length} / ${GUNS.length}</span><span>${icon('palette')}${save.skins.length} / ${SKINS.length}</span><span>${icon('kills')}${save.kills} kills</span><span>${icon('trophy')}${save.stats.matches} matches</span></div>
-      <p class="tiny">Saved in this browser.</p>
-      <h3>Credits</h3><p class="tiny">Dinos by Remix 3D, Quaternius, Polyfork and Sketchfab artists wojciechmiedziocha, hsejira, IagoMendez and Tomas Ibar. Guns, nature and camp by Quaternius and Kenney. Icons from game-icons.net (Lorc, Delapouite and others). Fonts: Anton by Vernon Adams, Inter by Rasmus Andersson. Multiplayer: PeerJS. Full list in CREDITS.md.</p>`);
-    $('sName').onchange = () => { s.name = $('sName').value.trim().slice(0, 16); writeSave(); };
-    $('sSens').oninput = () => { s.sens = +$('sSens').value; $('sSensV').textContent = s.sens.toFixed(1); writeSave(); };
-    $('panelBody').querySelectorAll('[data-q]').forEach((b) => (b.onclick = () => { api.setQuality(b.dataset.q); openSettings(); }));
-    $('sMute').onclick = () => { api.setMuted(!api.isMuted()); openSettings(); };
+      <div class="tabs">${SET_TABS.map(([id, ic, t]) => `<button class="tab ${setTab === id ? 'on' : ''}" data-stab="${id}">${icon(ic)}${t}</button>`).join('')}</div>
+      <div class="setBody">${body}</div>`);
+    const pb = $('panelBody');
+    pb.querySelectorAll('[data-stab]').forEach((b) => (b.onclick = () => { sfx.click(); rebinding = null; resetArm = false; openSettings(b.dataset.stab); }));
+    const live = (id, key, fmt, after) => { const el = $(id); if (!el) return; el.oninput = () => { s[key] = +el.value; $(id + 'V').textContent = fmt(s[key]); api.applySettings(); if (after) after(); writeSave(); }; };
+    const flip = (id, key) => { const el = $(id); if (!el) return; el.onclick = () => { s[key] = !s[key]; writeSave(); api.applySettings(); sfx.click(); openSettings(); }; };
+    live('sVol', 'vol', pct); live('sSfx', 'sfx', pct, () => sfx.click()); live('sMus', 'music', pct);
+    live('sFov', 'fov', (v) => `${v}°`); live('sSens', 'sens', (v) => v.toFixed(1)); live('sPad', 'padSens', (v) => v.toFixed(1));
+    flip('sFps', 'fps'); flip('sInv', 'invertY'); flip('sShake', 'shake'); flip('sCalm', 'calm'); flip('sDmg', 'dmgNums');
+    if ($('sMute')) $('sMute').onclick = () => { api.setMuted(!api.isMuted()); openSettings(); };
+    pb.querySelectorAll('[data-q]').forEach((b) => (b.onclick = () => { api.setQuality(b.dataset.q); openSettings(); }));
+    pb.querySelectorAll('[data-bind]').forEach((b) => (b.onclick = () => { sfx.click(); rebinding = b.dataset.bind; openSettings(); }));
+    if ($('sBindReset')) $('sBindReset').onclick = () => { api.resetBinds(); rebinding = null; sfx.click(); openSettings(); refresh(); };
+    if ($('sName')) $('sName').onchange = () => { s.name = $('sName').value.trim().slice(0, 16); writeSave(); };
+    if ($('sExport')) $('sExport').onclick = () => {
+      const blob = new Blob([api.exportSave()], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `shootasaurus-save-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      api.toast('Save exported', '#7cc96a');
+    };
+    if ($('sImport')) { $('sImport').onclick = () => $('sImportFile').click(); $('sImportFile').onchange = async () => { const f = $('sImportFile').files[0]; if (!f) return; try { api.importSave(await f.text()); } catch (e) { api.toast(`Could not import: ${esc(e.message || 'bad file')}`, '#ef4f43'); } }; }
+    if ($('sTut')) $('sTut').onclick = () => { api.restartTutorial(); sfx.click(); api.toast('Field Training restarts next time you play', '#7cc96a'); };
+    if ($('sInstall')) $('sInstall').onclick = async () => { await api.install(); openSettings(); };
+    if ($('sAbout')) $('sAbout').onclick = () => openAbout();
+    if ($('sReset')) $('sReset').onclick = () => { if (!resetArm) { resetArm = true; openSettings(); return; } api.resetSave(); };
+  }
+  // Rebinding: catch the very next key before the game sees it.
+  addEventListener('keydown', (e) => {
+    if (!rebinding || screen !== 'settings') return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (e.code === 'Escape') { rebinding = null; openSettings(); return; }
+    if (!api.setBind(rebinding, e.code)) { api.toast(`${esc(api.keyName(e.code))} is reserved`, '#ef4f43'); return; }
+    rebinding = null; sfx.click(); openSettings(); refresh();
+  }, true);
+
+  // ---------------------------------------------------------------- trophies (1.0)
+  function openTrophies() {
+    screen = 'trophies';
+    const got = ACHIEVEMENTS.filter((a) => save.ach[a.id]).length;
+    const L = save.life || {}, st = save.stats || {};
+    const stats = [['kills', 'Dinos down', L.kills || 0], ['scope', 'Critical hits', L.crits || 0], ['trophy', 'Alphas', L.alphas || 0], ['titan', 'Titans', save.titans || 0],
+      ['fossil', 'Fossils sold', L.sell || 0], ['wood', 'Things gathered', L.gather || 0], ['wall', 'Pieces built', L.builds || 0], ['grenade', 'Grenades', L.nades || 0],
+      ['dash', 'Dodge rolls', L.dodges || 0], ['play', 'Matches', st.matches || 0], ['gacha', 'Gacha pulls', st.pulls || 0], ['xp', 'Hunter level', (save.hunter && save.hunter.lvl) || 0]];
+    const card = (a) => {
+      const done = !!save.ach[a.id], hide = a.secret && !done, p = achProgress(save, a);
+      const rw = [a.reward.coins ? cur('coins', a.reward.coins) : '', a.reward.amber ? cur('amber', a.reward.amber) : ''].join('');
+      return `<div class="ach ${done ? 'got' : ''} ${hide ? 'secret' : ''}">
+        <div class="achIco">${icon(hide ? 'info' : a.icon)}</div>
+        <div class="achTxt"><b>${hide ? '???' : esc(a.name)}</b><p>${hide ? 'A secret. Keep exploring.' : esc(a.desc)}</p>
+        ${hide ? '' : done ? `<small class="achDone">Unlocked ${new Date(save.ach[a.id]).toLocaleDateString()}</small>` : a.goal > 1 ? `<div class="chBar"><i style="width:${100 * p / a.goal}%"></i></div><small>${p.toLocaleString()} / ${a.goal.toLocaleString()}</small>` : ''}</div>
+        <div class="achRw">${hide ? '' : rw}</div></div>`;
+    };
+    const list = [...ACHIEVEMENTS].sort((a, b) => (!!save.ach[b.id] - !!save.ach[a.id]) || (a.secret - b.secret));
+    panel(`<h2>${icon('laurels')}Trophies</h2>
+      <div class="huRes"><span>${got} of ${ACHIEVEMENTS.length} achievements</span><div class="chBar"><i style="width:${100 * got / ACHIEVEMENTS.length}%"></i></div></div>
+      <h3>Lifetime</h3><div class="lifeGrid">${stats.map(([ic, t, n]) => `<div>${icon(ic)}<b>${Number(n).toLocaleString()}</b><small>${t}</small></div>`).join('')}</div>
+      <h3>Achievements</h3><div class="achList">${list.map(card).join('')}</div>`, 'menuPanel wide');
+  }
+
+  // ---------------------------------------------------------------- about / patch notes (1.0)
+  function openAbout() {
+    screen = 'about';
+    const notes = [
+      ['v1.0', 'Full release', 'Rebuilt settings (volume, music, FOV, FPS counter, key rebinding, invert Y), controller support, a soundtrack that follows the action, achievements and the Trophies screen, Field Training for new hunters, accessibility options, loading tips, save export and import, and an installable app that also starts offline.'],
+      ['Rift', 'The Rift Update', 'Three more floating islands, The Echo, anomalies, the Archivist and stasis grenades.'],
+      ['Saga', 'The Amber Saga', 'A six chapter story, the Amber Titan world boss and the free Amber Pass.'],
+      ['Frontier', 'The Frontier Update', 'Riding dinos, gathering, crafting, gadgets and base building with raids.'],
+      ['Party', 'The Party Update', 'Five new modes and mutators.'],
+      ['Wild', 'The Wild Update', 'Hunter perks, tamed companions and the Den, weather and world events.'],
+      ['Combat', 'The Combat Update', 'Telegraphed attacks, dodge rolls, Alphas and boss enrage.'],
+    ];
+    panel(`<h2>${icon('info')}Shootasaurus ${VERSION}</h2>
+      <p class="muted">A dinosaur shooter by emadkassemdir-ai. Free to play, no real money, ever. Play it at <a href="https://emadkassemdir-ai.github.io/footballFC/" target="_blank" rel="noopener">https://emadkassemdir-ai.github.io/footballFC/</a></p>
+      <h3>Patch notes</h3><div class="wnList">${notes.map(([v, t, d]) => `<div class="wn"><span class="verTag">${v}</span><div><b>${t}</b><p>${d}</p></div></div>`).join('')}</div>
+      <h3>Credits</h3><p class="tiny">Dinos by Remix 3D, Quaternius, Polyfork and Sketchfab artists wojciechmiedziocha, hsejira, IagoMendez and Tomas Ibar. Guns, nature and camp by Quaternius and Kenney. Icons from game-icons.net (Lorc, Delapouite and others). Fonts: Anton by Vernon Adams, Inter by Rasmus Andersson. Multiplayer: PeerJS. Full list in CREDITS.md.</p>
+      <p class="tiny">&copy; 2026 emadkassemdir-ai. All rights reserved.</p>`);
   }
 
   // ---------------------------------------------------------------- results
@@ -659,5 +776,5 @@ export function createMenu(api) {
     refresh();
   }
 
-  return { show, hide, refresh, results, openModes, openArmory, openStory, openPass, lobbyChanged, netError, panelClosed };
+  return { show, hide, refresh, results, openModes, openArmory, openStory, openPass, openSettings, openTrophies, lobbyChanged, netError, panelClosed };
 }

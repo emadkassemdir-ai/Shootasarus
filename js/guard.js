@@ -48,14 +48,14 @@ const ORIGINAL = 'https://emadkassemdir-ai.github.io/footballFC/';
 const WATERMARK = '© emadkassemdir-ai · Shootasaurus';
 const HOSTS = ['emadkassemdir-ai.github.io', 'claudeusercontent.com', 'claude.ai', 'claude.site', 'localhost', '127.0.0.1'];
 const PAGE_PARTS = ['loading', 'title', 'hud', 'touch', 'paused', 'dead', 'panel', 'wm'];
-const PAGE_SEAL = '06c44dbf7287bce9518484ce506196df';
+const PAGE_SEAL = '66644611cddb8c9d082a6eb0cea2d331';
 const CODE = {
-  'css/style.css': '37ef4b80f45629b90b228deaa7b8c8f1',
+  'css/style.css': '4a825f8a823e4cd880f70eab6aca585c',
   'js/data.js': '5929740f9416cf699915b9275b831e76',
-  'js/icons.js': 'bb1a0c4a06de05375e3aaaf15c2f6612',
-  'js/main.js': '781aaf3fcbd916fa7cb18f58848e6545',
-  'js/menu.js': 'ac4102387c9e42aa6c83aa734758a9f6',
-  'js/meta.js': '7d0fa87a6e31de914de5d3c0d8a9fa79',
+  'js/icons.js': 'be16e66d1d28a1e82a85c52028a3bb59',
+  'js/main.js': '0df3df91fe8c4d3f3ea8e6ce9a4009ca',
+  'js/menu.js': 'e05315394656a335a12bfe89d3d63d27',
+  'js/meta.js': '408f6c9b06edddc873f6e876326f575a',
   'js/net.js': 'fcec4012d7549953858937dfe978786a',
   'js/skins.js': 'c0034f4e1650cff2ba884b2dec96c3a2',
 };

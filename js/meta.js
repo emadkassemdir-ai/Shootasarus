@@ -12,7 +12,7 @@
 // Meta game: coins, characters, skins, gacha banners, levels, difficulties and modes.
 // Everything is earned by playing. There is nothing to buy with real money.
 // ---------------------------------------------------------------------------
-import { RARITIES, RARITY_LIST, GUNS, DINOS } from './data.js?v=6b21692d';
+import { RARITIES, RARITY_LIST, GUNS, DINOS } from './data.js?v=6b228056';
 
 export const CURRENCIES = {
   coins: { name: 'Coins', icon: 'coins', color: '#ffd24a', how: 'Earned by selling fossils (5 each) and finishing modes.' },
@@ -446,6 +446,12 @@ export function migrateSave(save) {
   save.best = save.best || {};
   save.daily = save.daily || { last: '', streak: 0, crate: '' };
   save.settings = Object.assign({ sens: 1, quality: 'auto', name: '' }, save.settings || {});
+  // 1.0 settings
+  save.settings = Object.assign({ vol: 0.8, sfx: 1, music: 0.45, fov: 70, invertY: false, shake: true, calm: false, dmgNums: true, fps: false, ui: 1, binds: {}, padSens: 1 }, save.settings);
+  save.life = Object.assign({}, save.life || {});
+  save.ach = save.ach || {};
+  if (save.life.kills === undefined && save.kills) save.life.kills = save.kills;
+  if (save.tut === undefined) save.tut = (save.stats && save.stats.matches) ? -1 : 0;
   save.mode = save.mode || 'roam';
   save.diff = save.diff || 'medium';
   save.stats = save.stats || { matches: 0, pulls: 0 };
@@ -521,3 +527,63 @@ export function claimPass(save, t, rng = Math.random) {
 }
 export const passRewardText = (r) => r.kind === 'char' ? charById(r.id).name : r.kind === 'gun' ? `${r.rarity} gun` : r.kind === 'skin' ? `${r.rarity} skin` : r.coins ? `${r.coins.toLocaleString()} coins` : r.amber ? `${r.amber} amber` : r.rift ? `${r.rift} rift coins` : 'Supplies';
 export const passRewardIcon = (r) => r.kind === 'char' ? 'dinos' : r.kind === 'gun' ? 'armory' : r.kind === 'skin' ? 'palette' : r.coins ? 'coins' : r.amber ? 'amber' : r.rift ? 'rift' : 'craft';
+
+
+// ---------------------------------------------------------------------------
+// Achievements (1.0). Each one reads the save and says how far along you are.
+// Secret ones show as ??? until you get them.
+// ---------------------------------------------------------------------------
+const L = (save, k) => (save.life && save.life[k]) || 0;
+const A = (id, name, desc, icon, goal, get, reward, secret = false) => ({ id, name, desc, icon, goal, get, reward, secret });
+export const ACHIEVEMENTS = [
+  A('kill1', 'First Hunt', 'Bring down your first dino.', 'kills', 1, (s) => L(s, 'kills'), { coins: 100 }),
+  A('kill100', 'Seasoned Hunter', 'Bring down 100 dinos.', 'kills', 100, (s) => L(s, 'kills'), { coins: 600, amber: 10 }),
+  A('kill1000', 'Apex', 'Bring down 1,000 dinos.', 'kills', 1000, (s) => L(s, 'kills'), { coins: 4000, amber: 60 }),
+  A('crits', 'Sharpshooter', 'Land 250 critical hits.', 'scope', 250, (s) => L(s, 'crits'), { coins: 800, amber: 15 }),
+  A('alphas', 'Alpha Slayer', 'Take down 10 Alphas.', 'trophy', 10, (s) => L(s, 'alphas'), { coins: 1200, amber: 25 }),
+  A('big', 'Big Game', 'Take down 25 of the big ones.', 'dinos', 25, (s) => L(s, 'big'), { coins: 1000, amber: 20 }),
+  A('bounty', 'Bounty Hunter', 'Claim 5 bounties.', 'coins', 5, (s) => L(s, 'bounty'), { coins: 1500, amber: 25 }),
+  A('titan1', 'Titanfall', 'Bring down the Amber Titan.', 'titan', 1, (s) => s.titans || 0, { coins: 2000, amber: 50 }),
+  A('titan5', 'Titan Breaker', 'Bring down the Amber Titan 5 times.', 'titan', 5, (s) => s.titans || 0, { coins: 5000, amber: 120 }),
+  A('sell', 'Fossil Dealer', 'Sell 500 fossils to Sam.', 'fossil', 500, (s) => L(s, 'sell'), { coins: 1000, amber: 15 }),
+  A('chars10', 'Collector', 'Own 10 dinos.', 'dinos', 10, (s) => Object.keys(s.chars || {}).length, { coins: 1000, amber: 20 }),
+  A('chars25', 'Zookeeper', 'Own 25 dinos.', 'dinos', 25, (s) => Object.keys(s.chars || {}).length, { coins: 5000, amber: 100 }),
+  A('guns15', 'Arsenal', 'Own 15 guns.', 'armory', 15, (s) => (s.owned || []).length, { coins: 1500, amber: 25 }),
+  A('skins20', 'Fashion Rex', 'Own 20 skins.', 'palette', 20, (s) => (s.skins || []).length, { coins: 1500, amber: 25 }),
+  A('pulls', 'Lucky Paws', 'Pull 100 times from the gachas.', 'gacha', 100, (s) => (s.stats && s.stats.pulls) || 0, { coins: 2000, amber: 40 }),
+  A('hunter20', 'Veteran', 'Reach Hunter level 20.', 'xp', 20, (s) => (s.hunter && s.hunter.lvl) || 0, { coins: 3000, amber: 60 }),
+  A('tame', 'Pack Leader', 'Tame 3 dinos.', 'saddle', 3, (s) => L(s, 'tame'), { coins: 800, amber: 15 }),
+  A('gather', 'Lumberjack', 'Gather 200 times.', 'wood', 200, (s) => L(s, 'gather'), { coins: 800, amber: 10 }),
+  A('builds', 'Architect', 'Build 50 pieces.', 'wall', 50, (s) => L(s, 'builds'), { coins: 1200, amber: 20 }),
+  A('raids', 'Holdout', 'Beat 5 raids on your base.', 'turret', 5, (s) => L(s, 'raids'), { coins: 1500, amber: 25 }),
+  A('nades', 'Demolition', 'Throw 50 grenades.', 'grenade', 50, (s) => L(s, 'nades'), { coins: 800, amber: 10 }),
+  A('dodges', 'Untouchable', 'Dodge roll 200 times.', 'dash', 200, (s) => L(s, 'dodges'), { coins: 800, amber: 10 }),
+  A('saga1', 'The Story Begins', 'Finish chapter 1 of The Amber Saga.', 'saga', 1, (s) => (s.saga && s.saga.done && s.saga.done[0]) ? 1 : 0, { coins: 500, amber: 10 }),
+  A('saga6', 'The Amber Saga', 'Finish every chapter of the story.', 'saga', 6, (s) => (s.saga && s.saga.done ? s.saga.done.filter(Boolean).length : 0), { coins: 5000, amber: 150 }),
+  A('pass25', 'Halfway There', 'Reach Amber Pass tier 25.', 'pass', 25, (s) => passTier(s), { coins: 1500, amber: 30 }),
+  A('pass50', 'Season Complete', 'Reach Amber Pass tier 50.', 'pass', 50, (s) => passTier(s), { coins: 4000, amber: 100 }),
+  A('modes8', 'Mode Hopper', 'Win 8 different game modes.', 'modes', 8, (s) => new Set(Object.keys(s.clears || {}).map((k) => k.split(':')[0]).filter((m) => m !== 'rift')).size, { coins: 1500, amber: 30 }),
+  A('hard10', 'Hard as Nails', 'Win 10 times on Hard or Impossible.', 'skull', 10, (s) => L(s, 'hardclear'), { coins: 2500, amber: 50 }),
+  A('impossible', 'Impossible', 'Win any mode on Impossible.', 'skull', 1, (s) => Object.keys(s.clears || {}).some((k) => k.endsWith(':impossible')) ? 1 : 0, { coins: 3000, amber: 80 }),
+  A('matches', 'Regular', 'Play 100 matches.', 'play', 100, (s) => (s.stats && s.stats.matches) || 0, { coins: 2000, amber: 40 }),
+  A('pages', 'Historian', 'Find every journal page in Ember Valley.', 'journal', 9, (s) => (s.pages || []).length, { coins: 1500, amber: 30 }),
+  A('trained', 'Field Trained', 'Finish Field Training.', 'trophy', 1, (s) => s.tut === -1 && s.tutDone ? 1 : 0, { coins: 200 }),
+  A('scar', 'Through the Scar', 'Somewhere the valley ends.', 'rift', 1, (s) => (s.riftFound || []).length ? 1 : 0, { coins: 1000, amber: 50 }, true),
+  A('heart', 'The Heart Beats', 'Something old needs saving.', 'rift', 1, (s) => s.riftCleared ? 1 : 0, { coins: 2000, amber: 100 }, true),
+  A('echo', 'Echoes', 'Every second, all at once.', 'echo', 1, (s) => s.echoBeat ? 1 : 0, { coins: 3000, amber: 150 }, true),
+  A('ines', 'Ines, Found', 'Read every page she left behind.', 'journal', 10, (s) => (s.riftNotes || []).length, { coins: 3000, amber: 150 }, true),
+  A('archive', "Builder's Friend", 'Trade for everything the old one keeps.', 'archive', 2, (s) => (s.chars && s.chars.x_builder ? 1 : 0) + (s.chars && s.chars.x_chrono ? 1 : 0), { coins: 2000, amber: 80 }, true),
+];
+export const achProgress = (save, a) => Math.min(a.goal, Math.floor(a.get(save) || 0));
+// Unlock (and pay out) everything that is newly done. Returns what was unlocked.
+export function checkAchievements(save) {
+  save.ach = save.ach || {};
+  const out = [];
+  for (const a of ACHIEVEMENTS) {
+    if (save.ach[a.id] || achProgress(save, a) < a.goal) continue;
+    save.ach[a.id] = Date.now();
+    save.coins += a.reward.coins || 0; save.amber += a.reward.amber || 0;
+    out.push(a);
+  }
+  return out;
+}

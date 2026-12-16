@@ -11,8 +11,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c0c0e">
+<meta name="description" content="Shootasaurus: a free 3D dinosaur shooter. Hunt, tame, ride and build in Ember Valley.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>Shootasaurus</title>
-<link rel="stylesheet" href="css/style.css?v=6b21692d">
+<link rel="stylesheet" href="css/style.css?v=6b228056">
 </head>
 <body>
 <div id="game"></div>
@@ -23,6 +28,7 @@
   <h1>Shootasaurus</h1>
   <div class="bar"><div id="loadFill"></div></div>
   <p id="loadText">Loading models…</p>
+  <p id="loadTip"></p>
 </div>
 
 <!-- Main menu (filled in by js/menu.js) -->
@@ -88,7 +94,7 @@
   </div>
 </div>
 
-<div id="paused" class="screen hidden"><h2>Paused</h2><p>Click to keep playing</p><button id="quitBtn" class="big alt">Quit to menu</button></div>
+<div id="paused" class="screen hidden"><h2>Paused</h2><p>Click anywhere to keep playing</p><div class="pauseBtns"><button id="resumeBtn" class="big">Resume</button><button id="pSetBtn" class="big alt">Settings</button><button id="quitBtn" class="big alt">Quit to menu</button></div></div>
 <div id="dead" class="screen hidden"><h2>You got eaten</h2><p>Respawning…</p></div>
 
 <!-- Panels -->
@@ -99,6 +105,6 @@
   </div>
 </div>
 
-<script type="module" src="js/main.js?v=6b21692d"></script>
+<script type="module" src="js/main.js?v=6b228056"></script>
 </body>
 </html>
