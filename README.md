@@ -13,7 +13,7 @@ sell them for **coins**, pull new dinos, guns and skins from the gachas, level y
 play a **6-chapter story campaign** and **17 game modes** alone or with friends online. **Free to play**: everything is earned in the game,
 nothing costs real money.
 
-**Play it now (free):** https://emadkassemdir-ai.github.io/footballFC/ (current version: **1.0**, the full release)
+**Play it now (free):** https://claude.ai/artifact/7ePQ1dD8p11YtKdkZcmMoK (current version: **1.0**, the full release)
 
 **Run your own copy for testing:** serve the folder with any static web server (for example GitHub Pages) and open `index.html`.
 It won't run straight from `file://` because the browser blocks module/model loading there.
@@ -35,9 +35,8 @@ The version and patch notes are at the bottom of the menu.
 - **Achievements and Trophies:** 37 achievements (some secret, shown as ??? until you find them), each with
   a coin and amber reward, plus lifetime stats.
 - **Field Training:** a short checklist for new hunters in Free Roam, with a reward at the end.
-- **Install it:** on https://emadkassemdir-ai.github.io/footballFC/ your browser can install Shootasaurus as an app
-  (Settings → Profile & Data, or the browser's own install button). After the first load it also starts offline
-  (multiplayer still needs internet).
+- **Install it:** when the game is served from its own web address, browsers can install it as an app
+  (Settings → Profile & Data) and it then starts offline (multiplayer still needs internet).
 - Loading screen tips, a pause menu with Resume, Settings and Quit, and a v1.0 patch notes screen.
 
 ## 17 game modes
