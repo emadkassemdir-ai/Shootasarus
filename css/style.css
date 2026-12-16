@@ -793,7 +793,7 @@ kbd { font-size: 10px; font-weight: 700; border-bottom: 0; background: rgba(255,
 #achPop small .ico, #achPop span .ico { width: 13px; height: 13px; }
 #achPop b { display: block; font-size: 17px; margin: 2px 0; }
 #achPop span { display: block; font-size: 13px; color: var(--bone-dim); max-width: 360px; }
-#tut { position: absolute; left: 16px; top: 120px; width: 260px; padding: 10px 14px; background: rgba(0,0,0,.55); border-left: 3px solid var(--sky); font-size: 14px; display: flex; flex-direction: column; gap: 4px; }
+#tut { position: absolute; left: 16px; top: 178px; width: 260px; padding: 10px 14px; background: rgba(0,0,0,.55); border-left: 3px solid var(--sky); font-size: 14px; display: flex; flex-direction: column; gap: 4px; }
 #tut small { display: flex; align-items: center; gap: 5px; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--sky); }
 #tut small .ico { width: 13px; height: 13px; }
 #tut .kb { font-size: 12px; color: var(--bone-dim); }
@@ -801,3 +801,9 @@ kbd { font-size: 10px; font-weight: 700; border-bottom: 0; background: rgba(255,
 #fpsBox { position: fixed; right: 8px; bottom: 8px; z-index: 55; font: 700 12px/1 var(--ui); color: #9be7ff; background: rgba(0,0,0,.5); padding: 4px 7px; pointer-events: none; }
 .padFocus { outline: 3px solid var(--sky) !important; outline-offset: 2px; }
 @media (max-width: 760px) { #tut { top: auto; bottom: 200px; width: 200px; } .achList { grid-template-columns: 1fr; } }
+/* 1.0: on shorter screens the menu goes two columns so the key hints never sit on top of it */
+@media (max-height: 860px) and (min-width: 761px) {
+  .mNav { display: grid; grid-template-columns: 1fr 1fr; column-gap: 6px; width: min(540px, 100%); }
+  .mNav .mPlayBtn { grid-column: 1 / -1; }
+  .mNav button { padding-top: 8px; padding-bottom: 8px; }
+}
