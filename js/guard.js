@@ -46,16 +46,16 @@
 // update its seals for edited files, or add hosts to it for anyone but the owner.
 const ORIGINAL = 'https://emadkassemdir-ai.github.io/Shootasarus/';
 const WATERMARK = '© emadkassemdir-ai · Shootasaurus';
-const HOSTS = ['emadkassemdir-ai.github.io', 'shootasarus.com', 'claudeusercontent.com', 'claude.ai', 'claude.site', 'localhost', '127.0.0.1'];
+const HOSTS = ['emadkassemdir-ai.github.io', 'claudeusercontent.com', 'claude.ai', 'claude.site', 'localhost', '127.0.0.1'];
 const PAGE_PARTS = ['loading', 'title', 'hud', 'touch', 'paused', 'dead', 'panel', 'wm'];
 const PAGE_SEAL = '66644611cddb8c9d082a6eb0cea2d331';
 const CODE = {
   'css/style.css': '713345590e3dc54a275e08859db2c231',
   'js/data.js': '61f30076ad945a7f4a7418bdaf295c53',
   'js/icons.js': 'be16e66d1d28a1e82a85c52028a3bb59',
-  'js/main.js': '5a03d8ca56e2bca90059904c4c1598af',
-  'js/menu.js': '8e1fcf91d376c2648211f31bac74251e',
-  'js/meta.js': '2ab6770f97e9f644fbb033c2be6777c9',
+  'js/main.js': '6db0a6028573b90229d1db3b19136451',
+  'js/menu.js': '499f8c220f2b351894567ae8ecd7a616',
+  'js/meta.js': '7539fe4a7a6c2bcc9dd11e098eeef844',
   'js/net.js': 'fcec4012d7549953858937dfe978786a',
   'js/skins.js': 'c0034f4e1650cff2ba884b2dec96c3a2',
 };
