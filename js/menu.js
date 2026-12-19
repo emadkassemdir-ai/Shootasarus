@@ -5,8 +5,8 @@
  * anyone else copy, rehost or strip the protection from it.
  */
 // The main menu: play, game modes, multiplayer, dinos, gacha, armory, Rift Shop and settings.
-import { RARITIES, RARITY_LIST, GUNS, DINOS, CATEGORIES, SAGA } from './data.js?v=6b269469';
-import { icon } from './icons.js?v=6b269469';
+import { RARITIES, RARITY_LIST, GUNS, DINOS, CATEGORIES, SAGA } from './data.js?v=6b269ee0';
+import { icon } from './icons.js?v=6b269ee0';
 import {
   CURRENCIES, DIFFICULTIES, MODES, MUTATORS, mutMult, modeById, ABILITIES, CHARACTERS, charById, charStats, SKINS, SKIN_STYLES, skinById,
   BANNERS, rollOnce, grantItem, itemName, riftPrice, RIFT_EXCHANGE, DAILY, dayKey, xpToNext, levelCost, MAX_LEVEL, MAX_STARS,
@@ -14,7 +14,7 @@ import {
   PERK_TREES, PERKS, perkRank, perkSpent, perkPoints, canPerk, hunterNext, hunterXp, HUNTER_MAX, PET_MAX_LVL, petNext, petStats, denSize, petSlots,
   PASS, PASS_REWARDS, passTier, passXp, passClaimable, claimPass, passRewardText, passRewardIcon,
   ACHIEVEMENTS, achProgress,
-} from './meta.js?v=6b269469';
+} from './meta.js?v=6b269ee0';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]);
@@ -742,7 +742,7 @@ export function createMenu(api) {
       ['Combat', 'The Combat Update', 'Telegraphed attacks, dodge rolls, Alphas and boss enrage.'],
     ];
     panel(`<h2>${icon('info')}Shootasaurus ${VERSION}</h2>
-      <p class="muted">A dinosaur shooter by emadkassemdir-ai. Free to play, no real money, ever. Play it at <a href="https://emadkassemdir-ai.github.io/footballFC/" target="_blank" rel="noopener">https://emadkassemdir-ai.github.io/footballFC/</a> or as a Claude artifact at <a href="https://claude.ai/artifact/7ePQ1dD8p11YtKdkZcmMoK" target="_blank" rel="noopener">https://claude.ai/artifact/7ePQ1dD8p11YtKdkZcmMoK</a></p>
+      <p class="muted">A dinosaur shooter by emadkassemdir-ai. Free to play, no real money, ever. Play it at <a href="https://emadkassemdir-ai.github.io/Shootasarus/" target="_blank" rel="noopener">https://emadkassemdir-ai.github.io/Shootasarus/</a> or as a Claude artifact at <a href="https://claude.ai/artifact/7ePQ1dD8p11YtKdkZcmMoK" target="_blank" rel="noopener">https://claude.ai/artifact/7ePQ1dD8p11YtKdkZcmMoK</a></p>
       <h3>Patch notes</h3><div class="wnList">${notes.map(([v, t, d]) => `<div class="wn"><span class="verTag">${v}</span><div><b>${t}</b><p>${d}</p></div></div>`).join('')}</div>
       <h3>Credits</h3><p class="tiny">Dinos by Remix 3D, Quaternius, Polyfork and Sketchfab artists wojciechmiedziocha, hsejira, IagoMendez and Tomas Ibar. Guns, nature and camp by Quaternius and Kenney. Icons from game-icons.net (Lorc, Delapouite and others). Fonts: Anton by Vernon Adams, Inter by Rasmus Andersson. Multiplayer: PeerJS. Full list in CREDITS.md.</p>
       <p class="tiny">&copy; 2026 emadkassemdir-ai. All rights reserved.</p>`);
