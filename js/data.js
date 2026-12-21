@@ -39,7 +39,7 @@
  */
 // ---------------------------------------------------------------------------
 // Game data: dinosaurs (rarity based on how rare their fossils are in real life)
-// and the 60 guns.
+// and the 62 guns.
 // ---------------------------------------------------------------------------
 
 // Rarity order follows how many good fossil specimens of each animal are known
@@ -55,10 +55,13 @@ export const RARITIES = {
   Legendary: { color: '#ffd740', order: 5 },
   Exotic:    { color: '#ff4fd8', order: 6 },
   Primeval:  { color: '#7cfff2', order: 7 },
+  // Beyond the fossil record: animals that came through a rift from another age, or from nowhere at all.
+  Celestial: { color: '#dfe8ff', order: 8 },
+  Omega:     { color: '#3dffa8', order: 9 },
 };
 export const RARITY_LIST = Object.keys(RARITIES);
 
-// 16 species. Rarity follows how many good fossil specimens are known in real life.
+// 21 species. Rarity follows how many good fossil specimens are known in real life.
 // flyer: takes off when scared. boss: only shows up rarely, and never near camp.
 export const DINOS = [
   {
@@ -157,12 +160,43 @@ export const DINOS = [
     hp: 3200, fossils: 50, weight: 0.6, length: 13, walk: 3.0, run: 9.5,
     temper: 'aggressive', damage: 45, attackRange: 6.5, aggroRange: 70, boss: true,
   },
+  // The Rarity Update
+  {
+    id: 'Beelzebufo', name: 'Beelzebufo', file: 'Beelzebufo.glb', rarity: 'Rare',
+    record: 'Rare: known from a few dozen bone fragments found in Madagascar. The "devil frog" may have eaten baby dinosaurs. (A giant frog, not a dinosaur. The Rift made this one bigger.)',
+    hp: 260, fossils: 4, weight: 12, length: 1.6, walk: 1.6, run: 7,
+    temper: 'aggressive', damage: 16, attackRange: 2.4, aggroRange: 26,
+  },
+  {
+    id: 'Arthropleura', name: 'Arthropleura', file: 'Arthropleura.glb', rarity: 'Epic',
+    record: 'Epic: almost all that is left are scraps of armour and footprint trails. A millipede the length of a car, from long before the dinosaurs.',
+    hp: 460, fossils: 7, weight: 8, length: 2.6, walk: 1.4, run: 4.2,
+    temper: 'defensive', damage: 22, attackRange: 3,
+  },
+  {
+    id: 'Mammoth', name: 'Woolly Mammoth', file: 'Mammoth.glb', rarity: 'Celestial',
+    record: 'Celestial: thousands of mammoth bones are known, but none of them should be here. This herd walked out of a rift with Ice Age snow still on its fur. (A mammal, not a dinosaur.)',
+    hp: 2400, fossils: 40, weight: 0.9, length: 5.5, walk: 2.0, run: 6.5,
+    temper: 'defensive', damage: 48, attackRange: 6,
+  },
+  {
+    id: 'Smilodon', name: 'Smilodon', file: 'Smilodon.glb', rarity: 'Celestial',
+    record: 'Celestial: the sabre-toothed cat came through the same rift as the mammoths. It has been hunting them, and anything else, ever since. (A mammal, not a dinosaur.)',
+    hp: 1900, fossils: 40, weight: 0.9, length: 2.6, walk: 3.2, run: 13.5,
+    temper: 'aggressive', damage: 30, attackRange: 2.8, aggroRange: 60,
+  },
+  {
+    id: 'Wyvern', name: 'Rift Wyvern', file: 'Wyvern.glb', rarity: 'Omega',
+    record: 'Omega: no fossil, no record, no explanation. It flew out of the Rift Scar one night and the sky has not felt safe since.',
+    hp: 4400, fossils: 80, weight: 0.35, length: 12, walk: 2.6, run: 12,
+    temper: 'aggressive', damage: 52, attackRange: 6, aggroRange: 75, flyer: true,
+  },
 ];
 
 export const GOLD_PER_FOSSIL = 5; // coins per fossil
 
 // ---------------------------------------------------------------------------
-// Guns: 40 Quaternius models plus 20 special editions = 60 guns.
+// Guns: 40 Quaternius models plus 22 special editions = 62 guns.
 // Each gun has a tier (1..50); price and damage scale with tier.
 // ---------------------------------------------------------------------------
 export const CATEGORIES = {
@@ -240,6 +274,9 @@ const GUN_LIST = [
   ['Void Sniper',         'SniperRifle_6',       'Sniper',   'void'],
   ['Rift Cannon',         'Shotgun_4',           'Shotgun',  'rift'],
   ['Amber Star Rifle',    'AssaultRifle_5',      'Rifle',    'star'],
+  // The Rarity Update
+  ['Starlight Carbine',   'AssaultRifle2_4',     'Carbine',  'starlight'],
+  ['Omega Railgun',       'SniperRifle_6',       'Sniper',   'omega'],
 ];
 
 export const FINISHES = {
@@ -252,9 +289,11 @@ export const FINISHES = {
   void:     { color: 0x2b0b4f, emissive: 0x6a1bd6, metal: 0.7, rough: 0.15, bonus: 1.8 },
   rift:     { color: 0xb46bff, emissive: 0xff7a1a, metal: 0.6, rough: 0.2,  bonus: 2.4 },
   star:     { color: 0xffb547, emissive: 0xff8a00, metal: 0.5, rough: 0.2,  bonus: 2.6 },
+  starlight:{ color: 0xe8eeff, emissive: 0x5d7bff, metal: 0.7, rough: 0.12, bonus: 2.8 },
+  omega:    { color: 0x0b1a14, emissive: 0x19ff9a, metal: 0.8, rough: 0.1,  bonus: 2.2 },
 };
 // Gun rarity: plain guns by tier, special editions by finish.
-const FINISH_RARITY = { amber: 'Mythic', frost: 'Mythic', obsidian: 'Legendary', neon: 'Legendary', gold: 'Exotic', void: 'Exotic', meteor: 'Primeval', rift: 'Primeval', star: 'Primeval' };
+const FINISH_RARITY = { amber: 'Mythic', frost: 'Mythic', obsidian: 'Legendary', neon: 'Legendary', gold: 'Exotic', void: 'Exotic', meteor: 'Primeval', rift: 'Primeval', star: 'Primeval', starlight: 'Celestial', omega: 'Omega' };
 function gunRarity(tier, finish) {
   if (finish) return FINISH_RARITY[finish];
   return tier <= 8 ? 'Common' : tier <= 16 ? 'Uncommon' : tier <= 24 ? 'Rare' : tier <= 31 ? 'Epic' : tier <= 36 ? 'Mythic' : 'Legendary';
@@ -330,6 +369,7 @@ export const HABITATS = {
   Psittacosaurus: ['elder', 'outpost'], Pteranodon: ['lake', 'stones'], Apatosaurus: ['lake', 'ribcage'],
   Sarcosuchus: ['lake'], Troodon: ['elder', 'rift'], Ankylosaurus: ['stones', 'volcano'],
   Dilophosaurus: ['elder', 'crater'], Spinosaurus: ['lake', 'volcano'], Compsognathus: ['crater', 'rift'], Rampage: ['rift', 'volcano'],
+  Beelzebufo: ['lake', 'elder'], Arthropleura: ['elder', 'ribcage'], Mammoth: ['stones', 'ribcage'], Smilodon: ['ribcage', 'crater'], Wyvern: ['volcano', 'rift'],
 };
 
 export const PAGES = [

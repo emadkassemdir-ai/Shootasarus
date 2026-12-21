@@ -13,7 +13,7 @@ sell them for **coins**, pull new dinos, guns and skins from the gachas, level y
 play a **6-chapter story campaign** and **17 game modes** alone or with friends online. **Free to play**: everything is earned in the game,
 nothing costs real money.
 
-**Play it now (free):** https://emadkassemdir-ai.github.io/Shootasarus/ (current version: **1.0**, the full release). Also on Claude: https://claude.ai/artifact/7ePQ1dD8p11YtKdkZcmMoK
+**Play it now (free):** https://emadkassemdir-ai.github.io/Shootasarus/ (current version: **1.1**, the Rarity Update). Also on Claude: https://claude.ai/artifact/7ePQ1dD8p11YtKdkZcmMoK
 
 **Run your own copy for testing:** serve the folder with any static web server (for example GitHub Pages) and open `index.html`.
 It won't run straight from `file://` because the browser blocks module/model loading there.
@@ -22,6 +22,17 @@ It won't run straight from `file://` because the browser blocks module/model loa
 **▶ PLAY** starts your selected mode. The menu also has: **Story**, **Modes**, **Amber Pass**, **Multiplayer**, **Dinos** (your collection),
 **Gacha**, **Armory**, **Rift Shop**, **Journal**, **Trophies** and **Settings**, plus a **daily reward** (7-day streak).
 The version and patch notes are at the bottom of the menu.
+
+## 1.1: the Rarity Update
+- **Two new rarities** above Primeval: **Celestial** and, rarest of all, **Omega**. These animals are not from the
+  fossil record: they came through rifts from other ages.
+- **Five new species**, all in the wild, in the eggs and playable: Beelzebufo the devil frog (Rare), Arthropleura the
+  giant millipede (Epic), the Woolly Mammoth and Smilodon the sabre-tooth (Celestial), and the Rift Wyvern (Omega),
+  which takes to the air when it hunts.
+- **Four new legends:** Comet Raptor and Aurora Spino (Celestial), Omega Rex and Prism Smilodon (Omega), with two new
+  skin styles, Starlight and Omega.
+- **Two new guns:** the Starlight Carbine (Celestial) and the Omega Railgun (Omega).
+- **Three new achievements** (one secret), and an update gift of 100 amber.
 
 ## 1.0: the full release
 - **Settings, rebuilt:** five tabs. *Audio* (master, effects and music volume), *Video* (graphics quality,
@@ -32,7 +43,7 @@ The version and patch notes are at the bottom of the menu.
   A jump, B dodge, X reload, Y use, LB ability, RB gadget, L3 sprint, R3 ride, d-pad left/right switches
   guns, d-pad up/down gadgets and building, Start pauses. The menus work with it too (A picks, B goes back).
 - **Soundtrack:** music made on the fly that follows the game: menu, exploring, night and combat.
-- **Achievements and Trophies:** 37 achievements (some secret, shown as ??? until you find them), each with
+- **Achievements and Trophies:** 37 achievements (40 since 1.1) (some secret, shown as ??? until you find them), each with
   a coin and amber reward, plus lifetime stats.
 - **Field Training:** a short checklist for new hunters in Free Roam, with a reward at the end.
 - **Install it:** on https://emadkassemdir-ai.github.io/Shootasarus/ your browser can install Shootasaurus as an app
@@ -97,15 +108,15 @@ Co-op modes fight the dinos together; Gun Game, Dino Brawl and King of the Hill 
 Every 10th pull is guaranteed a good rarity (Epic or better on the Dino Egg and Gun Crate, Mythic on the Legend Egg, Legendary on the Skin Capsule). Duplicate characters add a ⭐ star (up to 5), duplicate guns add a gun level (up to 10).
 
 ## Dinos, characters and skins
-- **8 rarities**: Common, Uncommon, Rare, Epic, Mythic, Legendary, Exotic and Primeval.
-- **35 characters**: the 16 species below, 12 legends and 7 exclusives you can't pull from eggs (3 from the Amber Pass, the Amber Titan from the story, and 3 that are found somewhere stranger). Legends include *Ember Rex*, *Frostbite Raptor* and *Abyss Spino*, each with its own ability (Q):
+- **10 rarities**: Common, Uncommon, Rare, Epic, Mythic, Legendary, Exotic, Primeval, Celestial and Omega.
+- **44 characters**: the 21 species below, 16 legends and 7 exclusives you can't pull from eggs (3 from the Amber Pass, the Amber Titan from the story, and 3 that are found somewhere stranger). Legends include *Ember Rex*, *Frostbite Raptor* and *Abyss Spino*, each with its own ability (Q):
   Rift Dash, Horn Charge, Terror Roar, Quake Stomp, Bone Shield, Venom Spit, Herd Call, Camouflage,
   Fossil Sense, Take Flight, Amber Meteor or Frenzy.
 - **Leveling**: dinos earn XP in every match; you can also train them with coins. Up to level 50. Each level adds HP, damage and speed; each star adds 8%.
-- **84 skins**, 3 for every character (Albino, Tiger, Shadow, Frost, Golden, Lava, Crystal, Neon, Galaxy, Amber and more).
+- **132 skins**, 3 for every character (Albino, Tiger, Shadow, Frost, Golden, Lava, Crystal, Neon, Galaxy, Amber, Starlight, Omega and more).
 
 ## Wild dinos
-Rarity is based on real life: how rare each dinosaur's fossils are. Rarer dinos have more HP, drop more fossils and live further from camp.
+Rarity is based on real life: how rare each dinosaur's fossils are. Celestial and Omega animals are the exception: they came through rifts and have no business being here. Rarer dinos have more HP, drop more fossils and live further from camp.
 
 | Dino | Rarity | HP | Fossils |
 |---|---|---|---|
@@ -125,10 +136,15 @@ Rarity is based on real life: how rare each dinosaur's fossils are. Rarer dinos 
 | Spinosaurus | Exotic | 1,600 | 25 |
 | Compsognathus | Primeval | 900 | 35 |
 | Alpha Rex (boss) | Primeval | 3,200 | 50 |
+| Beelzebufo | Rare | 260 | 4 |
+| Arthropleura | Epic | 460 | 7 |
+| Woolly Mammoth | Celestial | 2,400 | 40 |
+| Smilodon | Celestial | 1,900 | 40 |
+| Rift Wyvern (flies) | Omega | 4,400 | 80 |
 
 ## Guns
-**60 guns** in 8 classes (Pistol, Revolver, SMG, Rifle, Carbine, Bullpup, Shotgun, Sniper) across all 8 rarities,
-including special Amber, Obsidian, Golden, Meteor, Frost, Neon, Void, Rift and Star editions. Get them from the Gun Crate
+**62 guns** in 8 classes (Pistol, Revolver, SMG, Rifle, Carbine, Bullpup, Shotgun, Sniper) across all 10 rarities,
+including special Amber, Obsidian, Golden, Meteor, Frost, Neon, Void, Rift, Star, Starlight and Omega editions. Get them from the Gun Crate
 or the Rift Shop, or buy them in Free Roam at the camp armory. Duplicates level a gun up (+6% damage per level).
 
 ## Ember Valley
@@ -188,7 +204,7 @@ These are the defaults: every key can be changed in Settings → Controls. Contr
 ## Files
 - `index.html`, `css/style.css`: page and UI
 - `js/main.js`: game (rendering, AI, combat, game modes, multiplayer sync)
-- `js/data.js`: dino stats, the 60 guns, and the story, landmarks and journal pages
+- `js/data.js`: dino stats, the 62 guns, and the story, landmarks and journal pages
 - `js/meta.js`: currencies, difficulties, modes, characters, skins, gacha banners, leveling, save upgrades
 - `js/menu.js`: main menu and its panels
 - `js/skins.js`: shader colour effects for skins

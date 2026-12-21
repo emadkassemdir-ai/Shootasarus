@@ -5,8 +5,8 @@
  * anyone else copy, rehost or strip the protection from it.
  */
 // The main menu: play, game modes, multiplayer, dinos, gacha, armory, Rift Shop and settings.
-import { RARITIES, RARITY_LIST, GUNS, DINOS, CATEGORIES, SAGA } from './data.js?v=6b26a05e';
-import { icon } from './icons.js?v=6b26a05e';
+import { RARITIES, RARITY_LIST, GUNS, DINOS, CATEGORIES, SAGA } from './data.js?v=6b293532';
+import { icon } from './icons.js?v=6b293532';
 import {
   CURRENCIES, DIFFICULTIES, MODES, MUTATORS, mutMult, modeById, ABILITIES, CHARACTERS, charById, charStats, SKINS, SKIN_STYLES, skinById,
   BANNERS, rollOnce, grantItem, itemName, riftPrice, RIFT_EXCHANGE, DAILY, dayKey, xpToNext, levelCost, MAX_LEVEL, MAX_STARS,
@@ -14,7 +14,7 @@ import {
   PERK_TREES, PERKS, perkRank, perkSpent, perkPoints, canPerk, hunterNext, hunterXp, HUNTER_MAX, PET_MAX_LVL, petNext, petStats, denSize, petSlots,
   PASS, PASS_REWARDS, passTier, passXp, passClaimable, claimPass, passRewardText, passRewardIcon,
   ACHIEVEMENTS, achProgress,
-} from './meta.js?v=6b26a05e';
+} from './meta.js?v=6b293532';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]);
@@ -22,7 +22,7 @@ const rc = (r) => RARITIES[r].color;
 // An amount of a currency with its icon: cur('coins', 300)
 const cur = (k, n) => `<span class="cur ${k}">${icon(k)}<b>${typeof n === 'number' ? Math.floor(n).toLocaleString() : n}</b></span>`;
 const KIND_ICON = { char: 'dinos', gun: 'armory', skin: 'palette' };
-export const VERSION = 'v1.0';
+export const VERSION = 'v1.1';
 const stars = (n) => '★'.repeat(n) + '<span class="dim">' + '★'.repeat(MAX_STARS - n) + '</span>';
 
 export function createMenu(api) {
@@ -97,7 +97,7 @@ export function createMenu(api) {
   function show() {
     root.classList.remove('hidden');
     refresh();
-    if (!save.seen10) whatsNew(); else daily();
+    if (!save.seen11) whatsNew(); else daily();
   }
   function hide() { root.classList.add('hidden'); $('panel').classList.add('hidden'); screen = null; }
 
@@ -136,21 +136,21 @@ export function createMenu(api) {
   function lvlToast(up) { if (up) api.toast(`Hunter level ${save.hunter.lvl}! +${up} perk point${up > 1 ? 's' : ''}`, '#ffd24a'); }
   function whatsNew() {
     screen = 'whatsnew';
+    const fresh = !save.seen10;
     const rows = [
-      ['settings', 'Settings, rebuilt', 'Separate volume for effects and music, field of view, an FPS counter, invert Y, and every key can be rebound.'],
-      ['gamepad', 'Controller support', 'Plug in a controller and play. It works in the menus too: d-pad or stick to move, A to pick, B to go back.'],
-      ['music', 'A soundtrack', 'Music that follows what is happening: easy at camp, darker at night, heavier when a fight starts.'],
-      ['laurels', 'Achievements and Trophies', `${ACHIEVEMENTS.length} achievements, a few of them secret. Each one pays coins and amber. The new Trophies screen also keeps your lifetime stats.`],
-      ['access', 'Accessibility', 'Turn off camera shake, switch on Calm Mode (no flashes) or hide damage numbers.'],
-      ['info', 'Field Training', 'New hunters get a short checklist that teaches the basics, with a reward at the end.'],
-      ['play', 'A proper pause menu', 'Resume, Settings and Quit, plus loading screen tips and patch notes at the bottom of the main menu.'],
-      ...(/\.github\.io$/.test(location.hostname) ? [['screen', 'Install it', 'Add Shootasaurus to your home screen or desktop (Settings, Profile & Data). Once it has loaded it also starts without internet.']] : []),
+      ['dinos', 'Two new rarities', 'Above Primeval there is now <b style="color:#dfe8ff">Celestial</b> and, rarest of everything, <b style="color:#3dffa8">Omega</b>. They are not from the fossil record: they came through rifts from other ages.'],
+      ['dinos', 'Five new species', 'Beelzebufo the devil frog, Arthropleura the giant millipede, the Woolly Mammoth, Smilodon the sabre-tooth, and the Rift Wyvern, which flies. They roam the valley, hatch from eggs and can be played.'],
+      ['legend', 'Four new legends', 'Comet Raptor and Aurora Spino (Celestial), Omega Rex and Prism Smilodon (Omega), with two new skin styles, Starlight and Omega.'],
+      ['armory', 'Two new guns', 'The Starlight Carbine (Celestial) and the Omega Railgun (Omega), from Gun Crates and the Rift Shop.'],
+      ['laurels', 'More trophies', 'Three new achievements, one of them secret.'],
+      ...(fresh ? [['settings', 'Also in 1.0', 'Rebuilt settings with key rebinding, controller support, a soundtrack, achievements, accessibility options, Field Training and a proper pause menu.']] : []),
     ];
-    panel(`<h2>${icon('laurels')}Shootasaurus 1.0</h2><p class="muted">Out of the prototype stage. This is the full release.</p>
+    panel(`<h2>${icon('dinos')}The Rarity Update <small>${VERSION}</small></h2><p class="muted">New rarities, new dinos.</p>
       <div class="wnList">${rows.map(([ic, t, d]) => `<div class="wn">${icon(ic)}<div><b>${t}</b><p>${d}</p></div></div>`).join('')}</div>
-      <p>Launch gift: ${cur('coins', 500)} and ${cur('amber', 50)}.</p>
-      <div class="btnRow"><button class="btn big" id="wnGo">Let's go</button><button class="btn alt big" id="wnPerks">Open settings</button></div>`);
+      <p>Update gift: ${cur('amber', 100)} for a Legend Egg pull or two${fresh ? `, plus the 1.0 launch gift of ${cur('coins', 500)} and ${cur('amber', 50)}` : ''}.</p>
+      <div class="btnRow"><button class="btn big" id="wnGo">Let's go</button><button class="btn alt big" id="wnPerks">Open the eggs</button></div>`);
     const done = (next) => {
+      if (!save.seen11) { save.seen11 = 1; save.amber += 100; writeSave(); sfx.buy(); }
       if (!save.seen10) { save.seen10 = 1; save.coins += 500; save.amber += 50; writeSave(); sfx.buy(); }
       if (!save.seenRift2) {
         save.seenRift2 = 1;
@@ -171,7 +171,7 @@ export function createMenu(api) {
       refresh(); next();
     };
     $('wnGo').onclick = () => done(() => { api.closePanel(); });
-    $('wnPerks').onclick = () => done(() => { openSettings(); });
+    $('wnPerks').onclick = () => done(() => { openGacha(); });
   }
 
   // ---------------------------------------------------------------- the story
@@ -733,6 +733,7 @@ export function createMenu(api) {
   function openAbout() {
     screen = 'about';
     const notes = [
+      ['v1.1', 'The Rarity Update', 'Two new rarities above Primeval (Celestial and Omega), five new species (Beelzebufo, Arthropleura, Woolly Mammoth, Smilodon and the flying Rift Wyvern), four new legends, two new skin styles, two new guns and three new achievements.'],
       ['v1.0', 'Full release', 'Rebuilt settings (volume, music, FOV, FPS counter, key rebinding, invert Y), controller support, a soundtrack that follows the action, achievements and the Trophies screen, Field Training for new hunters, accessibility options, loading tips, save export and import, a pause menu and loading tips.'],
       ['Rift', 'The Rift Update', 'Three more floating islands, The Echo, anomalies, the Archivist and stasis grenades.'],
       ['Saga', 'The Amber Saga', 'A six chapter story, the Amber Titan world boss and the free Amber Pass.'],

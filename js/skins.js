@@ -38,6 +38,9 @@ const STYLE = {
   ghost: { c: 'c = vec3(0.7, 0.95, 1.0) * (0.5 + l * 0.6);', e: 'e = vec3(0.4, 0.9, 1.0) * (0.25 + fr * 1.5);', mat: { transparent: true, opacity: 0.5, depthWrite: false } },
   galaxy: { c: 'float n = sk_f(p * 0.7); c = mix(vec3(0.03, 0.02, 0.12), vec3(0.45, 0.1, 0.6), n * n * 1.6) + vec3(0.0, 0.1, 0.25) * sk_f(p * 1.7 + 4.0);', e: 'e = vec3(1.0) * step(0.986, sk_h(floor(p * 14.0))) * (1.0 + 0.8 * sin(t * 4.0 + p.x * 9.0)) + vec3(0.3, 0.1, 0.6) * fr;' },
   amber: { c: 'c = vec3(1.0, 0.45, 0.05) * (0.45 + l * 0.7);', e: 'e = vec3(1.0, 0.55, 0.05) * (sk_f(p * 0.8 + vec3(0.0, t * 0.4, 0.0)) * 1.2 + fr * 0.8) * 0.9;', mat: { roughness: 0.25 } },
+  // The Rarity Update: a night sky full of twinkling stars, and a colour that never sits still
+  starlight: { c: 'c = mix(vec3(0.78, 0.85, 1.0), vec3(0.2, 0.28, 0.75), sk_f(p * 0.9)) * (0.5 + l * 0.6);', e: 'e = vec3(0.75, 0.85, 1.0) * (fr * 1.1 + step(0.978, sk_h(floor(p * 12.0))) * (1.4 + sin(t * 5.0 + p.y * 7.0)));', mat: { roughness: 0.2, metalness: 0.35 } },
+  omega: { c: 'vec3 hu = 0.5 + 0.5 * cos(6.2831 * (p.z * 0.12 + p.y * 0.05 + t * 0.2 + vec3(0.0, 0.33, 0.67))); c = hu * (0.3 + l * 0.55);', e: 'vec3 hv = 0.5 + 0.5 * cos(6.2831 * (p.z * 0.12 + t * 0.2 + vec3(0.0, 0.33, 0.67))); e = hv * (fr * 1.5 + smoothstep(0.07, 0.0, abs(sk_f(p * 0.8 + vec3(0.0, t * 0.5, 0.0)) - 0.5)) * 2.2);', mat: { roughness: 0.15, metalness: 0.5 } },
 };
 
 // Applies a style to every material of a model. k = strength (0..1). Materials must already be clones.

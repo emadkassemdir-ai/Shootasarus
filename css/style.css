@@ -399,6 +399,11 @@ kbd { font-family: var(--ui); font-size: 12px; font-weight: 800; background: rgb
 .rCard em { font-style: normal; font-weight: 800; font-size: 14px; color: var(--bone-dim); }
 .rCard.r5, .rCard.r6, .rCard.r7 { box-shadow: 0 0 18px color-mix(in srgb, var(--rc) 60%, transparent); }
 .rCard.r7 { animation: flipIn .45s both, glow 1.4s infinite alternate; }
+.rCard.r8, .rCard.r9 { box-shadow: 0 0 24px color-mix(in srgb, var(--rc) 70%, transparent); }
+.rCard.r8 { background-image: radial-gradient(circle at 20% 25%, #fff 0 1px, transparent 2px), radial-gradient(circle at 75% 60%, #fff 0 1px, transparent 2px), radial-gradient(circle at 45% 85%, #cfe0ff 0 1px, transparent 2px); animation: flipIn .45s both, glow 1.1s infinite alternate; }
+.rCard.r9 { border-image: linear-gradient(90deg, #3dffa8, #4fc3f7, #b388ff, #ff4fd8, #ffd740, #3dffa8) 1; animation: flipIn .45s both, glow .8s infinite alternate, omegaHue 3s linear infinite; }
+@keyframes omegaHue { to { filter: hue-rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .rCard.r8, .rCard.r9 { animation: flipIn .45s both; } }
 @keyframes flipIn { from { transform: rotateY(90deg) scale(.8); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes glow { to { box-shadow: 0 0 34px var(--rc); } }
 /* rift shop */

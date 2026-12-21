@@ -12,7 +12,7 @@
 // Meta game: coins, characters, skins, gacha banners, levels, difficulties and modes.
 // Everything is earned by playing. There is nothing to buy with real money.
 // ---------------------------------------------------------------------------
-import { RARITIES, RARITY_LIST, GUNS, DINOS } from './data.js?v=6b26a05e';
+import { RARITIES, RARITY_LIST, GUNS, DINOS } from './data.js?v=6b293532';
 
 export const CURRENCIES = {
   coins: { name: 'Coins', icon: 'coins', color: '#ffd24a', how: 'Earned by selling fossils (5 each) and finishing modes.' },
@@ -110,15 +110,20 @@ export const SKIN_STYLES = {
   ghost:   { name: 'Ghost',   rarity: 'Exotic' },
   galaxy:  { name: 'Galaxy',  rarity: 'Primeval' },
   amber:   { name: 'Amber',   rarity: 'Primeval' },
+  starlight: { name: 'Starlight', rarity: 'Celestial' },
+  omega:   { name: 'Omega',   rarity: 'Omega' },
 };
-const STYLE_IDS = Object.keys(SKIN_STYLES);
+// The skin picks below must never change for the older dinos, so the newer styles only go to newer dinos.
+const NEW_STYLES = ['starlight', 'omega'];
+const STYLE_IDS = Object.keys(SKIN_STYLES).filter((s) => !NEW_STYLES.includes(s));
 
 // ---------------------------------------------------------------------------
-// Characters: 16 classic species plus 12 named legends = 28.
+// Characters: 21 classic species, 16 named legends and the exclusives.
 // hp / dmg / spd are multipliers on the base dino (100 HP).
 // look: the legend's own colour style (at half strength).
 // ---------------------------------------------------------------------------
 const C = (id, name, species, rarity, ability, hp, dmg, spd, bio, look = null) => ({ id, name, species, rarity, ability, hp, dmg, spd, bio, look, legend: !!look });
+const N = (c) => ({ ...c, newer: true });
 const X = (id, name, species, rarity, ability, hp, dmg, spd, bio, look, how) => ({ ...C(id, name, species, rarity, ability, hp, dmg, spd, bio, look), excl: how });
 export const CHARACTERS = [
   C('c_trike', 'Triceratops', 'Triceratops', 'Common', 'charge', 1.25, 0.95, 0.95, 'Three horns, one bad mood.'),
@@ -158,6 +163,16 @@ export const CHARACTERS = [
   X('x_builder', 'Builder Troodon', 'Troodon', 'Legendary', 'magnet', 1.0, 1.15, 1.25, 'One of the careful ones from the Last Second. It tilts its head at every fossil it finds.', 'ghost', 'Trade with the Archivist in the Last Second'),
   X('x_chrono', 'Chrono Raptor', 'Velociraptor', 'Exotic', 'dash', 1.1, 1.25, 1.3, 'It hunts a second ahead of you. Then it waits there.', 'crystal', 'Trade with the Archivist in the Last Second'),
   X('x_echo', 'The Echo', 'Spinosaurus', 'Primeval', 'roar', 1.9, 1.5, 1.1, 'Every second it ever lived, all at once. Now one of them is yours.', 'galaxy', 'Defeat The Echo in the Last Second'),
+  // The Rarity Update: five new species and four new legends, two of them in the new rarities
+  N(C('c_frog', 'Beelzebufo', 'Beelzebufo', 'Rare', 'dash', 1.1, 1.1, 1.1, 'The devil frog. Sits very still, then is suddenly somewhere else.')),
+  N(C('c_arthro', 'Arthropleura', 'Arthropleura', 'Epic', 'shield', 1.45, 1, 0.9, 'Two and a half metres of armour plates. And legs. So many legs.')),
+  N(C('c_mammoth', 'Woolly Mammoth', 'Mammoth', 'Celestial', 'stomp', 1.95, 1.3, 1, 'Walked out of a rift with Ice Age snow still on its back.')),
+  N(C('c_smilo', 'Smilodon', 'Smilodon', 'Celestial', 'dash', 1.4, 1.5, 1.3, 'The sabre-tooth. It came through the rift following the mammoths.')),
+  N(C('c_wyvern', 'Rift Wyvern', 'Wyvern', 'Omega', 'fly', 2.0, 1.7, 1.25, 'Nothing in the fossil record. Nothing in any record. It just flew out of the Rift Scar.')),
+  N(C('l_comet', 'Comet Raptor', 'Velociraptor', 'Celestial', 'dash', 1.25, 1.45, 1.35, 'Rode in on the tail of a comet. Leaves stardust where it runs.', 'starlight')),
+  N(C('l_aurora', 'Aurora Spino', 'Spinosaurus', 'Celestial', 'roar', 1.7, 1.45, 1.1, 'Its sail glows like the northern lights before it strikes.', 'starlight')),
+  N(C('l_omega', 'Omega Rex', 'Trex', 'Omega', 'meteor', 2.0, 1.65, 1.15, 'The last tyrannosaur at the end of every timeline. It has already seen how this goes.', 'omega')),
+  N(C('l_prism', 'Prism Smilodon', 'Smilodon', 'Omega', 'frenzy', 1.6, 1.75, 1.4, 'Every colour at once, and all of them are teeth.', 'omega')),
 ];
 export const charById = (id) => CHARACTERS.find((c) => c.id === id) || CHARACTERS[10];
 // Everyone starts with the six dinos that were free before the gacha arrived.
@@ -168,7 +183,7 @@ const OLD_SPECIES_CHAR = { Triceratops: 'c_trike', Stegosaurus: 'c_stego', Brach
 function hashStr(s) { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; }
 export const SKINS = [];
 for (const c of CHARACTERS) {
-  const pool = STYLE_IDS.filter((s) => s !== c.look);
+  const pool = (c.newer ? [...STYLE_IDS, ...NEW_STYLES] : STYLE_IDS).filter((s) => s !== c.look);
   const picked = [];
   let h = hashStr(c.id);
   while (picked.length < 3) {
@@ -176,6 +191,8 @@ for (const c of CHARACTERS) {
     if (!picked.includes(s) && !(picked.length && SKIN_STYLES[s].rarity === SKIN_STYLES[picked[picked.length - 1]].rarity && picked.length < 2)) picked.push(s);
     h = Math.imul(h ^ (h >>> 13), 1597334677) >>> 0; h = (h + 7919) >>> 0;
   }
+  // newer dinos always get one of the newer styles as their third skin
+  if (c.newer && !picked.some((s) => NEW_STYLES.includes(s))) picked[2] = NEW_STYLES.filter((s) => s !== c.look)[hashStr(c.id + '+') % NEW_STYLES.filter((s) => s !== c.look).length];
   for (const s of picked) SKINS.push({ id: c.id + ':' + s, char: c.id, style: s, name: `${SKIN_STYLES[s].name} ${c.name}`, rarity: SKIN_STYLES[s].rarity });
 }
 export const skinById = (id) => SKINS.find((s) => s.id === id);
@@ -196,7 +213,7 @@ export function charStats(c, prog) {
   };
 }
 export const gunLevelMult = (lvl) => 1 + 0.06 * ((lvl || 1) - 1);
-export const RIFT_FROM_DUPE = { Common: 2, Uncommon: 4, Rare: 8, Epic: 15, Mythic: 25, Legendary: 40, Exotic: 70, Primeval: 120 };
+export const RIFT_FROM_DUPE = { Common: 2, Uncommon: 4, Rare: 8, Epic: 15, Mythic: 25, Legendary: 40, Exotic: 70, Primeval: 120, Celestial: 200, Omega: 350 };
 
 // ---------------------------------------------------------------------------
 // Gacha banners. rates are in percent per rarity; pity guarantees a rarity after N pulls without it.
@@ -205,28 +222,28 @@ export const BANNERS = {
   egg: {
     name: 'Dino Egg', icon: 'gacha', kind: 'char', cur: 'coins', cost: 300, cost10: 2700,
     get desc() { return `Any of the ${CHARACTERS.filter((c) => !c.excl).length} dinos can hatch. Duplicates add a star.`; },
-    rates: { Common: 30, Uncommon: 25, Rare: 18, Epic: 12, Mythic: 7, Legendary: 5, Exotic: 2.3, Primeval: 0.7 },
+    rates: { Common: 29.6, Uncommon: 25, Rare: 18, Epic: 12, Mythic: 7, Legendary: 5, Exotic: 2.3, Primeval: 0.7, Celestial: 0.3, Omega: 0.1 },
     pity: { at: 50, min: 'Legendary' }, soft: { every: 10, min: 'Epic' },
     pool: () => CHARACTERS.filter((c) => !c.excl).map((c) => c.id),
   },
   legend: {
     name: 'Legend Egg', icon: 'legend', kind: 'char', cur: 'amber', cost: 50, cost10: 450,
     desc: 'Only legends and the rarest classics are inside.',
-    rates: { Rare: 35, Epic: 28, Mythic: 18, Legendary: 12, Exotic: 5, Primeval: 2 },
+    rates: { Rare: 33.8, Epic: 28, Mythic: 18, Legendary: 12, Exotic: 5, Primeval: 2, Celestial: 1, Omega: 0.2 },
     pity: { at: 40, min: 'Exotic' }, soft: { every: 10, min: 'Mythic' },
     pool: () => CHARACTERS.filter((c) => !c.excl && (c.legend || RARITIES[c.rarity].order >= 6)).map((c) => c.id),
   },
   crate: {
     name: 'Gun Crate', icon: 'crate', kind: 'gun', cur: 'coins', cost: 150, cost10: 1350,
-    desc: 'All 60 guns. Duplicates level a gun up. One free pull a day.',
-    rates: { Common: 36, Uncommon: 26, Rare: 17, Epic: 10, Mythic: 5.5, Legendary: 3.5, Exotic: 1.5, Primeval: 0.5 },
+    get desc() { return `All ${GUNS.length} guns. Duplicates level a gun up. One free pull a day.`; },
+    rates: { Common: 35.7, Uncommon: 26, Rare: 17, Epic: 10, Mythic: 5.5, Legendary: 3.5, Exotic: 1.5, Primeval: 0.5, Celestial: 0.24, Omega: 0.06 },
     pity: { at: 60, min: 'Legendary' }, soft: { every: 10, min: 'Epic' },
     pool: () => GUNS.map((g) => g.id),
   },
   skin: {
     name: 'Skin Capsule', icon: 'palette', kind: 'skin', cur: 'amber', cost: 30, cost10: 270,
     get desc() { return `${SKINS.length} skins, three for every dino.`; },
-    rates: { Epic: 55, Legendary: 30, Exotic: 12, Primeval: 3 },
+    rates: { Epic: 53.8, Legendary: 30, Exotic: 12, Primeval: 3, Celestial: 1, Omega: 0.2 },
     pity: { at: 30, min: 'Exotic' }, soft: { every: 10, min: 'Legendary' },
     pool: () => SKINS.map((s) => s.id),
   },
@@ -282,10 +299,10 @@ export function grantItem(save, item) {
 }
 
 // Rift Shop prices (in Rift Coins)
-const SHOP_GUN = { Common: 10, Uncommon: 20, Rare: 40, Epic: 80, Mythic: 150, Legendary: 250, Exotic: 450, Primeval: 800 };
+const SHOP_GUN = { Common: 10, Uncommon: 20, Rare: 40, Epic: 80, Mythic: 150, Legendary: 250, Exotic: 450, Primeval: 800, Celestial: 1300, Omega: 2200 };
 export const riftPrice = (kind, id) => {
   const r = itemRarity(kind, id);
-  return kind === 'gun' ? SHOP_GUN[r] : kind === 'char' ? SHOP_GUN[r] * 3 : { Epic: 60, Legendary: 120, Exotic: 220, Primeval: 400 }[r];
+  return kind === 'gun' ? SHOP_GUN[r] : kind === 'char' ? SHOP_GUN[r] * 3 : { Epic: 60, Legendary: 120, Exotic: 220, Primeval: 400, Celestial: 700, Omega: 1200 }[r];
 };
 export const RIFT_EXCHANGE = { rift: 100, amber: 20 };
 
@@ -534,6 +551,7 @@ export const passRewardIcon = (r) => r.kind === 'char' ? 'dinos' : r.kind === 'g
 // Secret ones show as ??? until you get them.
 // ---------------------------------------------------------------------------
 const L = (save, k) => (save.life && save.life[k]) || 0;
+const rarOwned = (s, o) => Object.keys(s.chars || {}).filter((id) => { const c = CHARACTERS.find((x) => x.id === id); return c && RARITIES[c.rarity].order === o; }).length;
 const A = (id, name, desc, icon, goal, get, reward, secret = false) => ({ id, name, desc, icon, goal, get, reward, secret });
 export const ACHIEVEMENTS = [
   A('kill1', 'First Hunt', 'Bring down your first dino.', 'kills', 1, (s) => L(s, 'kills'), { coins: 100 }),
@@ -572,6 +590,9 @@ export const ACHIEVEMENTS = [
   A('heart', 'The Heart Beats', 'Something old needs saving.', 'rift', 1, (s) => s.riftCleared ? 1 : 0, { coins: 2000, amber: 100 }, true),
   A('echo', 'Echoes', 'Every second, all at once.', 'echo', 1, (s) => s.echoBeat ? 1 : 0, { coins: 3000, amber: 150 }, true),
   A('ines', 'Ines, Found', 'Read every page she left behind.', 'journal', 10, (s) => (s.riftNotes || []).length, { coins: 3000, amber: 150 }, true),
+  A('celestial', 'Starstruck', 'Own a Celestial dino.', 'dinos', 1, (s) => rarOwned(s, 8), { coins: 2000, amber: 50 }),
+  A('omega', 'Alpha and Omega', 'Own an Omega dino.', 'dinos', 1, (s) => rarOwned(s, 9), { coins: 5000, amber: 120 }),
+  A('wyvern', 'Dragonslayer', 'Something with wings came out of the Scar.', 'skull', 1, (s) => L(s, 'wyvern'), { coins: 4000, amber: 150 }, true),
   A('archive', "Builder's Friend", 'Trade for everything the old one keeps.', 'archive', 2, (s) => (s.chars && s.chars.x_builder ? 1 : 0) + (s.chars && s.chars.x_chrono ? 1 : 0), { coins: 2000, amber: 80 }, true),
 ];
 export const achProgress = (save, a) => Math.min(a.goal, Math.floor(a.get(save) || 0));
